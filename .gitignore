@@ -1,0 +1,4 @@
+.DS_Store
+__pycache__/
+# GitLab Pages build folder (made by CI)
+public/

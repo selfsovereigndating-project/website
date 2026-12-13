@@ -1,0 +1,18 @@
+# selfsovereigndating.com
+
+The website for Love: `index.html` (landing, pilot, every screen), `queer.html` (LGBTQ+ at Love)
+and `manual.html` (User's Guide, scroll or book mode). Served with GitLab Pages (`.gitlab-ci.yml`).
+
+## Editing
+
+The top-level pages, `style.css` and `site.js` are generated. Edit `gen_site.py` (copy, screen list),
+`src/style.css` and `src/site.js`, then run:
+
+    python3 gen_site.py --no-images     # pages only
+    python3 gen_site.py                 # pages + screenshots into img/{light,dark,night}/
+
+Screenshots and icons come from the plan repository's `mockups/` folder (rendered there with
+`build.py`). By default it is expected at `../mockups`; otherwise set `LOVE_MOCKUPS=/path/to/mockups`.
+
+Commit the regenerated files; pushing to the default branch deploys them.
+Preview locally: `python3 -m http.server 8765`.
