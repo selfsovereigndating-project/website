@@ -138,7 +138,7 @@ footer .wrap{display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}
 .book-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--paper);border-bottom:1px solid var(--line);font-size:14px}
 .book-top b{display:flex;gap:8px;align-items:center}
 .book-top b svg{color:var(--accent)}
-.book-top nav{margin-left:auto;display:flex;gap:6px;margin-right:210px}
+.book-top nav{margin-left:auto;display:flex;gap:6px}
 @media (max-width:860px){.book-top nav{margin-right:0}}
 .book-top nav a,.book-top nav button{border:1.5px solid var(--ink);border-radius:6px;padding:3px 10px;text-decoration:none;background:var(--paper);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .book-top nav [aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -303,7 +303,7 @@ ol.notes{padding:0}
 .sjump{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:20px}
 .sjump a{color:var(--soft);text-decoration:none}.sjump a:hover{color:var(--accent)}
 @media (max-width:860px){.srow{grid-template-columns:1fr;gap:14px}.srow .body{grid-template-columns:1fr}}
-@media (min-width:1100px){.specs{padding-right:240px}}
+
 
 /* carousel: tiles hug the screenshot, no letterbox bands */
 .slide .tile{height:auto;background:none;box-shadow:none;border-radius:0;overflow:visible;display:block}
@@ -323,3 +323,25 @@ ol.notes{padding:0}
 .legend{list-style:none;display:flex;gap:18px;padding:0;margin:6px 0 12px;font-size:14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .legend .open{background:var(--accent)}.legend .forming{border:2px dashed var(--accent)}
+
+/* ---- menu placement ----
+   Wide screens: docked to the left edge, full height, content shifts right (like docs sites),
+   so it never covers text. Folding hides it and gives the page back its full width.
+   Narrow screens: a small "Love »" button bottom-right that opens the panel above it. */
+.bar nav a.here{background:var(--menu);font-weight:650}
+.bar nav a.here svg{color:var(--accent)}
+@media (min-width:1200px){
+  body{padding-left:224px;transition:padding-left .2s}
+  body.bar-folded{padding-left:0}
+  .bar{top:0;left:0;right:auto;bottom:0;width:224px;border-radius:0;border:0;border-right:1px solid var(--line);box-shadow:none;overflow-y:auto;display:flex;flex-direction:column}
+  .bar-head{position:sticky;top:0;z-index:1}
+  .bar.folded{bottom:auto;width:auto;border:1px solid var(--line);border-radius:0 0 12px 0;box-shadow:var(--shadow)}
+  .mapfull{left:224px}
+  body.bar-folded .mapfull{left:0}
+}
+@media (max-width:1199px){
+  .bar{top:auto;bottom:14px;right:14px;max-height:calc(100vh - 28px);overflow-y:auto}
+  .bar.folded{border-radius:999px;width:auto}
+  .bar.folded .bar-head button{margin-left:10px}
+  .bar.folded .bar-head{border:0;padding:9px 14px}
+}

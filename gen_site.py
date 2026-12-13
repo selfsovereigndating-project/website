@@ -156,7 +156,7 @@ def head(title, desc):
 
 def bar(nav):
     links = "".join(f'<a href="{h}">{ic(i, 15)}{t}<span>{n}</span></a>' for h, i, t, n in nav)
-    return f'''<aside class="bar" aria-label="Site bar"><div class="bar-head">{ic("heart", 16)}Love<button type="button" aria-label="Fold the bar" onclick="this.closest('.bar').classList.toggle('folded')">«</button></div>
+    return f'''<aside class="bar" aria-label="Site bar"><div class="bar-head">{ic("heart", 16)}Love<button type="button" class="fold" aria-label="Hide the menu" aria-expanded="true">«</button></div>
 <div class="bar-body"><div class="bar-label">Look</div><div class="themes" role="group" aria-label="Theme">
 <button data-t="light">{ic("sun", 15)}Light</button><button data-t="dark">{ic("moon", 15)}Dark</button><button data-t="night">{ic("sparkles", 15)}Night</button></div>
 <div class="bar-label">Go</div><nav>{links}<a class="rb" href="queer.html"><i class="ring" aria-hidden="true"></i>LGBTQ+ at Love<span></span></a><a href="specs.html">{ic("cpu", 15)}Tech specs<span></span></a><a href="map.html">{ic("map", 15)}Where it's open<span></span></a></nav>

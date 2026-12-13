@@ -11,6 +11,31 @@
   document.querySelectorAll(".themes button").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.t)));
   setTheme(root.dataset.theme || "light");
 
+  // menu: docked sidebar on wide screens, floating panel on small ones; folding is remembered
+  const bar = document.querySelector(".bar"), fold = bar?.querySelector(".fold");
+  function setFold(f) {
+    bar.classList.toggle("folded", f); document.body.classList.toggle("bar-folded", f);
+    fold.textContent = f ? "»" : "«"; fold.setAttribute("aria-expanded", !f);
+    fold.setAttribute("aria-label", f ? "Show the menu" : "Hide the menu");
+    localStorage.setItem("love-bar", f ? "folded" : "open");
+  }
+  if (fold) {
+    fold.addEventListener("click", () => setFold(!bar.classList.contains("folded")));
+    setFold(localStorage.getItem("love-bar") === "folded" || (innerWidth < 1200 && !localStorage.getItem("love-bar")));
+    // on small screens, close the menu after following a link
+    bar.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => { if (innerWidth < 1200) setFold(true); }));
+    // highlight the section in view
+    const links = [...bar.querySelectorAll('nav a[href^="#"]')];
+    const targets = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    if (targets.length && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        links.forEach(a => a.classList.toggle("here", a.getAttribute("href") === "#" + e.target.id));
+      }), { rootMargin: "-30% 0px -60% 0px" });
+      targets.forEach(t => io.observe(t));
+    }
+  }
+
   // callouts <-> notes
   document.querySelectorAll("[data-n]").forEach(el => {
     const n = el.dataset.n;
