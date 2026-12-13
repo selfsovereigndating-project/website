@@ -1,4 +1,22 @@
-# Publishes the site with GitLab Pages on every push to the default branch.
+# Security scans from GitLab, plus GitLab Pages for the website.
+# SAST customization: https://docs.gitlab.com/user/application_security/sast/#available-cicd-variables
+# Secret Detection customization: https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure/
+stages:
+- test
+- secret-detection
+- deploy
+
+include:
+- template: Security/SAST.gitlab-ci.yml
+- template: Security/Secret-Detection.gitlab-ci.yml
+
+sast:
+  stage: test
+
+secret_detection:
+  stage: secret-detection
+
+# Publishes the site on every push to the default branch.
 # Pages are generated locally (python3 gen_site.py) and committed;
 # this job only copies the finished files, so it needs no Chrome or Python.
 pages:
