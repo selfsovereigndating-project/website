@@ -1,4 +1,4 @@
-// Theme switching (swaps every screenshot), screenshot carousel, callouts, lightbox, book mode.
+// Theme switching (swaps every screenshot), screenshot carousel, callouts, lightbox.
 (() => {
   const root = document.documentElement;
   const shots = () => document.querySelectorAll("img[data-shot]");
@@ -89,47 +89,7 @@
       if (e.key === "Escape") close();
       if (e.key === "ArrowLeft") show(at - 1);
       if (e.key === "ArrowRight") show(at + 1);
-    } else if (document.body.classList.contains("spread")) {
-      if (e.key === "ArrowLeft") turn(-2);
-      if (e.key === "ArrowRight") turn(2);
     }
   });
 
-  // manual: book (two-page spread) mode
-  const pages = [...document.querySelectorAll(".page")];
-  if (!pages.length) return;
-  let spread = 0; // index of left page; cover shows alone
-  function render() {
-    pages.forEach(p => p.classList.remove("show", "left"));
-    if (spread === 0) pages[0].classList.add("show");
-    else {
-      pages[spread]?.classList.add("show", "left");
-      pages[spread + 1]?.classList.add("show");
-    }
-    document.getElementById("pg-n").textContent = spread === 0 ? "Cover" : `Pages ${spread + 1}–${Math.min(spread + 2, pages.length)} of ${pages.length}`;
-  }
-  function turn(d) {
-    spread = spread === 0 ? (d > 0 ? 1 : 0) : Math.max(0, Math.min(pages.length - 1, spread + d));
-    if (spread !== 0 && spread % 2 === 0) spread -= 1;
-    render();
-  }
-  function mode(book) {
-    document.body.classList.toggle("spread", book);
-    document.getElementById("mode-book").setAttribute("aria-pressed", book);
-    document.getElementById("mode-scroll").setAttribute("aria-pressed", !book);
-    if (book) render();
-  }
-  document.getElementById("mode-book").onclick = () => mode(true);
-  document.getElementById("mode-scroll").onclick = () => mode(false);
-  document.getElementById("pg-prev").onclick = () => turn(-2);
-  document.getElementById("pg-next").onclick = () => turn(2);
-  // links into pages work in book mode too
-  document.querySelectorAll('a[href^="#p"], a[href^="#ch"]').forEach(a => a.addEventListener("click", e => {
-    if (!document.body.classList.contains("spread")) return;
-    const t = document.querySelector(a.getAttribute("href"));
-    const p = t?.closest(".page"); if (!p) return;
-    e.preventDefault();
-    const i = pages.indexOf(p); spread = i === 0 ? 0 : (i % 2 === 1 ? i : i - 1); render();
-  }));
-  if (location.hash === "#book") mode(true);
 })();

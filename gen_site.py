@@ -611,8 +611,8 @@ def manual():
            bar([("index.html", "house", "Home", ""), (f"#p{toc_n}", "list", "Contents", str(toc_n))] +
                [(f"#p{chapter_pages[k]}", "bookmark", t, str(chapter_pages[k])) for k, t, *_ in CHAPTERS + [(8, "How Love is built")]]),
            f'''<div class="book-top"><b>{ic("heart", 18)}User's Guide to Love</b><nav><a href="index.html">{DOMAIN}</a>
-<button type="button" id="mode-scroll" aria-pressed="true">Scroll</button><button type="button" id="mode-book" aria-pressed="false">Read as a Book</button><button type="button" onclick="print()">Print</button></nav></div>
-<main class="book">{"".join(pages)}</main><div class="pager"><button id="pg-prev">‹ Back</button><span id="pg-n"></span><button id="pg-next">Next ›</button></div>''',
+</nav></div>
+<main class="book">{"".join(pages)}</main>''',
            SCRIPT]
     (ROOT / "manual.html").write_text("\n".join(out))
 
