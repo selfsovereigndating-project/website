@@ -37,7 +37,7 @@ S = [
  ("gw-05-friends-deck", "Friends on the web", "No intent, no style. Just people who want to hang out.", "Deck", 2),
  ("gm-03-deck-end", "End of deck", "That's everyone for today. Go outside.", "Deck", 2),
  ("gw-03-deck-end", "End of deck, web", "No infinite scroll, ever.", "Deck", 2),
- ("gm-08-budget-empty", "Out of likes", "12 likes a day, 40 unlocks, one rose a week. Not for sale.", "Deck", 2),
+ ("gm-08-budget-empty", "Out of likes", "12 likes a day, 40 unlocks, one rose a week. Set by vote, never sold.", "Deck", 2),
  ("gw-08-budget-empty", "Out of likes, web", "Limits are protocol rules, not a paywall.", "Deck", 2),
  ("gm-45-travel", "Travel mode", "Browse a city before you go. Your card stays home unless you move it.", "Deck", 2),
  ("w14-web-travel", "Travel mode, web", "Areas are 36 km² hexagons, never exact points.", "Deck", 2),
@@ -118,12 +118,17 @@ S = [
  ("gm-27-offline", "Offline", "Messages wait and send when you're back.", "Network", 6),
  ("gw-27-offline", "Offline, web", "Your home node still answers on your Wi-Fi.", "Network", 6),
 
+ ("gm-49-gov-vote", "Vote on the limits", "One verified person, one vote. At most 5 % a period.", "Gov", 6),
+ ("gw-49-gov-vote", "Vote on the limits, web", "The protocol writes the ballot. Approve every option you can live with.", "Gov", 6),
+ ("gm-50-gov-results", "Vote results", "Under 60 % turnout, nothing changes.", "Gov", 6),
+ ("gw-50-gov-results", "Vote results, web", "Checked on your phone. Recompute it on your home node.", "Gov", 6),
+
  ("gm-46-dark-deck", "Dark mode", "Every screen, light, dark and night.", "Access", 6),
  ("gm-47-large-text", "Large text", "Layouts hold at 200% text.", "Access", 6),
 ]
 BY = {s[0]: s for s in S}
 GROUPS = [("Start", "Getting started"), ("Deck", "Your deck"), ("Talk", "Matches and chats"),
-          ("Safety", "Staying safe"), ("You", "You and your data"), ("Network", "Under the hood"), ("Access", "Access")]
+          ("Safety", "Staying safe"), ("You", "You and your data"), ("Network", "Under the hood"), ("Gov", "Governance"), ("Access", "Access")]
 
 def is_web(i): return not (i.startswith("m") or i.startswith("gm"))
 
@@ -201,7 +206,7 @@ DATA = [
  ("pause", "Pause, no questions", "When you find someone, your profile pauses. Come back whenever you like; your chats stay."),
 ]
 CAROUSEL = [("Start", "Getting started"), ("Deck", "Your deck"), ("Talk", "Matches and chats"), ("Safety", "Staying safe"),
-            ("You", "You and your data"), ("Network", "Under the hood"), ("lgbtq", "LGBTQ+ safety"), ("Access", "Access")]
+            ("You", "You and your data"), ("Network", "Under the hood"), ("Gov", "Governance"), ("lgbtq", "LGBTQ+ safety"), ("Access", "Access")]
 
 def textcards(items, cols=3):
     return f'<div class="cards tc c{cols}">' + "".join(f'<div class="c"><h3>{ic(a)}{b}</h3><p>{c}</p></div>' for a, b, c in items) + "</div>"
@@ -265,13 +270,13 @@ def index():
         ("lock", "App lock and panic wipe", "Face ID, a disguised icon, notifications without content, and a wipe you can trigger in one move.")])))
 
     nums = "".join(f'<div class="c"><div class="big">{n}</div><h3>{t}</h3><p>{d}</p></div>' for n, t, d in [
-        ("12", "likes a day", "So each one means something. They can't be bought."),
+        ("12", "likes a day", "So each one means something. They can't be bought, only changed by a vote."),
         ("7", "conversations at once", "Close one to open the next. Attention is the point."),
         ("1", "rose a week", "The strongest signal you can send, and it's rare on purpose."),
         ("500", "people before an area opens", "In balance, so nobody joins an empty room."),])
     out.append(win("honest", "heart-handshake", "Honest by design", ["Limits", "Why", "Go"],
         "Built to be deleted, happily.",
-        "Dating apps earn more when you stay single. Love has nothing to sell you, so the limits are there to help, the deck ends every day, and the only number we celebrate is people who leave together.",
+        "Dating apps earn more when you stay single. Love has nothing to sell you, so the limits are there to help, the deck ends every day, and the only number we celebrate is people who leave together. The limits aren't ours to set: verified people vote on them, one person one vote, a few percent at a time.",
         f'<div class="cards" style="margin-top:0">{nums}</div>'))
 
     term = '''<div class="term"><div class="term-h"><i></i><i></i><i></i>&nbsp; home node · raspberry pi</div><pre><span class="p">$</span> love-node status
@@ -503,7 +508,9 @@ CHAPTERS = [
    ("How Love works without a server", "<p>Your phone holds your keys. A home node keeps you reachable while your phone sleeps. Volunteer anchors nearby store and relay scrambled data they cannot read.</p>",
     ["m07-hood", "gm-25-home-node"], None),
    ("Help the network, and check your app", "<p>Turn on <b>Help the network</b> to relay for others when plugged in and on Wi-Fi. <b>Is this the real Love?</b> checks that your app matches the signed public release.</p>",
-    ["gm-24-help-network", "gm-26-real-app", "gm-27-offline"], None)]),
+    ["gm-24-help-network", "gm-26-real-app", "gm-27-offline"], None),
+   ("Vote on the limits", "<p>The limits on likes, profile unlocks, roses, open conversations and reports aren't set by a company. Every verified person gets one vote on each, six times a year, under <b>Settings › Limits and voting</b>.</p><p>Love writes the ballot itself: keep the limit, or change it by 1 to 5 %. Tick every option you can live with. A limit changes only if at least 60 % of verified people vote on it, and the option ticked most wins. Your ballot is anonymous, and nobody can vote for you.</p>",
+    ["gm-49-gov-vote", "gm-50-gov-results"], "Small steps add up slowly. Love keeps limits to three decimals and shows you the nearest whole number, so a vote can change nothing you'd notice today.")]),
  (7, "LGBTQ+ safety", "Open genders, verification that can't out you, and protections for high-risk people.", [
    ("Gender and seeking, your way", "<p>Gender and seeking are open: pick a preset or write your own, and change it any time. Filters work both ways, so you're never shown to someone whose seeking doesn't include you.</p><p>Relationship styles are said up front. A partner link shows only when both partners co-sign it, and open relationships can <b>keep looking</b> after a match.</p>",
     ["gm-02-preferences", "gm-23-partner-link"], "Friends mode is a gentle way in if you're new to town or new to the community."),
@@ -589,7 +596,8 @@ def manual():
     rows = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in [
         ("Likes", "12 a day"), ("Profile unlocks", "40 a day"), ("Roses", "1 a week"), ("Open conversations", "7 at a time"),
         ("Area opens at", "About 500 verified people within 25 km, roughly balanced (2 : 1 at most)"), ("Area size", "About 36 km² hexagons"),
-        ("Profile paused after graduation", "Within 7 days"), ("Verification slot after delete", "Rests 90 days")])
+        ("Profile paused after graduation", "Within 7 days"), ("Verification slot after delete", "Rests 90 days"),
+        ("Changing a limit", "By vote: one per verified person, 6 times a year, at most ±5 % each time, 60 % turnout needed")])
     page(f'<div class="kicker">Quick reference</div><h2>Limits at a glance</h2><table><tr><th>What</th><th>Limit</th></tr>{rows}</table>'
          '<h3>If something feels wrong</h3><p>Block first, report second. In an emergency, call 112. For support after a crime in the Netherlands, Slachtofferhulp Nederland can help.</p>'
          f'<h3>More</h3><p>Every screen in light, dark and night: {DOMAIN}/#screens<br>LGBTQ+ safety in detail: <a href="queer.html">{DOMAIN}/queer.html</a><br>LGBTQ+ screens: <a href="index.html#screens-lgbtq">{DOMAIN}/#screens-lgbtq</a></p>')
@@ -775,6 +783,14 @@ SPECS = [
   ("Profile unlocks", "40 / day", "<p>Deliberate browsing, and expensive scraping.</p>"),
   ("Roses", "1 / week", "<p>A rare, costly signal.</p>"),
   ("Open conversations", "7 per mode", "<p>Less ghosting, more depth. Reports: 10 a day, against brigading.</p>"),
+ ]),
+ ("Limit governance", [
+  ("Who decides", "1 person, 1 vote", "<p>Every verified identity in the registry when a period opens, one vote per limit. The foundation has no vote and no veto: apps read the result from the network and apply it. No delegation; a ballot needs the identity's own secret.</p>"),
+  ("Proposals", "11 per limit", "<p>Deterministic, written by the protocol: keep, or −5 to +5 % in 1 % steps. Each proposal is the CBOR tuple [period, limit, step], identified by its BLAKE3 hash. Nobody submits, words or bundles proposals.</p>"),
+  ("Change per period", "± 5 %", "<p>Compounding from the stored value, kept in thousandths. You get the nearest whole number, never below 1. At most ×1.34 up or ×0.74 down in a year.</p>"),
+  ("Periods", "6 a year", "<p>Opening 1 Jan, 1 Mar, 1 May, 1 Jul, 1 Sep and 1 Nov (UTC). Six weeks of voting, one week to reconcile and witness the tally; new values apply when the next period opens.</p>"),
+  ("Quorum", "60 %", "<p>A limit changes only if ballots on it come from at least 60 % of eligible identities. Then the most-approved option wins; ties go to the smaller change.</p>"),
+  ("Ballots", "Approval, anonymous", "<p>Approve several options for the same limit, in one final ballot per limit. A Semaphore-style membership proof and a per-period nullifier stop double voting without revealing who voted.</p>"),
  ]),
  ("Performance", [
   ("Cold start", "≤ 1.5 s", "<p>On a mid-range 2022 phone.</p>"),
