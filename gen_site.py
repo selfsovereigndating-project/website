@@ -154,8 +154,8 @@ def bar(nav):
     return f'''<aside class="bar" aria-label="Site bar"><div class="bar-head">{ic("heart", 16)}Love<button type="button" aria-label="Fold the bar" onclick="this.closest('.bar').classList.toggle('folded')">«</button></div>
 <div class="bar-body"><div class="bar-label">Look</div><div class="themes" role="group" aria-label="Theme">
 <button data-t="light">{ic("sun", 15)}Light</button><button data-t="dark">{ic("moon", 15)}Dark</button><button data-t="night">{ic("sparkles", 15)}Night</button></div>
-<div class="bar-label">Go</div><nav>{links}</nav>
-<a class="rainbow" href="queer.html">LGBTQ+ at Love</a><div class="meter"><a href="index.html#pilot">Your area · 312 of 500</a><i><b style="width:62%"></b></i></div></div></aside>'''
+<div class="bar-label">Go</div><nav>{links}<a class="rb" href="queer.html"><i class="ring" aria-hidden="true"></i>LGBTQ+ at Love<span></span></a><a href="specs.html">{ic("cpu", 15)}Tech specs<span></span></a></nav>
+<div class="meter"><a href="index.html#pilot">Your area · 312 of 500</a><i><b style="width:62%"></b></i></div></div></aside>'''
 
 SCRIPT = f'''<div class="lb" role="dialog" aria-modal="true" aria-label="Screenshot"><button class="x" aria-label="Close">×</button><button class="nav prev" aria-label="Previous">‹</button><img alt=""><p></p><button class="nav next" aria-label="Next">›</button></div>
 <script src="site.js?v={VER}"></script></body></html>'''
@@ -166,91 +166,127 @@ def win(id_, tab_icon, tab, menus, h2, lead, body):
             f'<div class="menubar">{m}</div><div class="win-body"><h2>{h2}</h2><p class="lead">{lead}</p>{body}</div></div></section>')
 
 # ------------------------------------------------------------------ index.html
-CALLOUTS = [  # x%, y% on w01-web-deck, note
- (23, 24, "<b>The card.</b> Photos and a short film, captured in the app. Verified people only; the shield means a real person, 18+."),
- (51, 22, "<b>Looking for.</b> Intent and relationship style up front, so nobody wastes an evening."),
- (51, 53, "<b>Why this card?</b> Ranking runs on your device and always explains itself. No black box, no paid boosts."),
- (74, 85, "<b>Rose.</b> One a week. Likes are 12 a day. Limits are protocol rules, not a paywall."),
- (5, 83, "<b>The only metric we count.</b> People who found someone, and how many left together."),
- (71, 14, "<b>Dating and Friends.</b> Two decks. Friendship never pauses your dating profile."),
+CARD_NOTES = [
+ ("The card", "Photos and a short film, captured in the app. Only verified people appear; the shield means a real person, 18+."),
+ ("Looking for", "Intent and relationship style up front, so nobody wastes an evening."),
+ ("Why this card?", "Ranking runs on your device and always explains itself. No black box, no paid boosts."),
+ ("Rose", "One a week. Likes are 12 a day. Limits are protocol rules, not a paywall."),
+ ("Dating and Friends", "Two decks. Friendship never pauses your dating profile."),
+ ("The only metric we count", "People who found someone, and how many left together."),
 ]
+HOW = [
+ ("scan-face", "Verify in about two minutes", "Hold your passport or ID card to your phone. A zero-knowledge proof says “real, unique adult” and nothing else. Your ID data never leaves the phone."),
+ ("user", "Make a card", "Up to six photos and two 15-second films, recorded in the app. Say what you're looking for: a partner, friends, or both, and in which relationship style."),
+ ("layers", "Get a small deck each morning", "A handful of verified people nearby, ranked on your phone with a plain reason under each. When it's done, it's done."),
+ ("heart", "Like, and match when it's mutual", "Likes are sealed: nobody, not even the network, sees who liked whom until it's mutual. Then you both get the match."),
+ ("video", "Talk, then video date", "End-to-end encrypted chat between your devices, and a video date before meeting. Cameras start off."),
+ ("heart-handshake", "Meet, and leave together", "Share your date plan with a friend. When it works out, tap “We're together” and pause your profile. That's the goal."),
+]
+FAQ = [
+ ("Is Love free?", "Yes. There is nothing to buy: no subscriptions, no boosts, no paid likes. Love is run by a small Dutch foundation funded by grants, donations and optional “it worked” tips."),
+ ("Who can see my profile?", "Only verified adults near you. Visitors who haven't verified see a blurred preview at most, and in Discreet mode not even that. Your exact location is never shared."),
+ ("Do you see my ID?", "No. Your phone reads the chip and proves, with zero-knowledge cryptography, that you're a real, unique adult. The ID data never leaves the phone, and the registry can't link your document to your profile."),
+ ("What if I lose my phone?", "Restore from your passkey backup, your printed recovery card, or another linked device. As a last resort you can verify again and start fresh."),
+ ("Where is Love available?", "Area by area, wherever about 500 verified people want it. Groningen is the first pilot; you can help start one where you live."),
+ ("Is my data sold or used for ads?", "There are no ads and no company holding your data. Your matches and messages live on your devices and are end-to-end encrypted."),
+ ("Can I use it on my computer?", "Yes. The web and desktop apps link to your verified phone with a QR code and work as one of your devices."),
+ ("Who builds it?", "Volunteers and a small foundation. The spec is public domain and the code is open source, with reproducible, signed releases you can check."),
+]
+DATA = [
+ ("smartphone", "Link more devices", "Scan a code to add a laptop or tablet. Each device gets its own key; remove any of them from another."),
+ ("key-round", "Back up two ways", "An encrypted passkey backup and a printed recovery card, so losing your phone isn't losing your identity."),
+ ("download", "Export everything", "Profile, photos, matches, chats and your ranking model, in one encrypted file made on your device."),
+ ("trash-2", "Delete for real", "Your card disappears from every deck, chats are deleted on both sides, and your keys are wiped."),
+ ("eye-off", "Discreet mode", "Show your face only after a match, with a wider area and age range on your card."),
+ ("pause", "Pause, no questions", "When you find someone, your profile pauses. Come back whenever you like; your chats stay."),
+]
+CAROUSEL = [("Start", "Getting started"), ("Deck", "Your deck"), ("Talk", "Matches and chats"), ("Safety", "Staying safe"),
+            ("You", "You and your data"), ("Network", "Under the hood"), ("lgbtq", "LGBTQ+ safety"), ("Access", "Access")]
+
+def textcards(items, cols=3):
+    return f'<div class="cards tc c{cols}">' + "".join(f'<div class="c"><h3>{ic(a)}{b}</h3><p>{c}</p></div>' for a, b, c in items) + "</div>"
+
+def carousel():
+    tabs = "".join(f'<button role="tab" data-g="{g}" aria-selected="{"true" if k == 0 else "false"}">{t}</button>' for k, (g, t) in enumerate(CAROUSEL))
+    tracks = []
+    for k, (g, _) in enumerate(CAROUSEL):
+        ids = [i for i, *_r in S if (BY[i][3] == g) or (g == "lgbtq" and i in LGBTQ)]
+        slides = "".join(
+            f'<figure class="slide {"web" if is_web(i) else "ph"}" data-id="{i}"><figcaption><b>{BY[i][1]}</b> <span>{BY[i][2]}</span></figcaption>'
+            f'<div class="tile">{img(i)}</div></figure>' for i in ids)
+        tracks.append(f'<div class="track" data-g="{g}" role="tabpanel"{"" if k == 0 else " hidden"}>{slides}</div>')
+    return (f'<section class="closer" id="screens"><div class="wrap"><h2>Take a closer look.</h2>'
+            f'<p class="lead">{len(S)} screens, phone and web, in light, dark and night. Pick a chapter, swipe or use the arrows, and click any screen to see it large.</p>'
+            f'<div class="ctabs" role="tablist">{tabs}</div></div>{"".join(tracks)}'
+            f'<div class="wrap cctl"><div class="dots" aria-hidden="true"></div><div class="paddles"><button class="pp" aria-label="Previous screens">{ic("chevron-left", 22)}</button>'
+            f'<button class="pn" aria-label="Next screens">{ic("chevron-right", 22)}</button></div></div></section>')
 
 def index():
     out = [head("Love: dating without a company in the middle",
                 "Love is a self-sovereign, peer-to-peer dating app. Verified real people, no ads, no paid boosts, no company server."),
-           bar([("#top", "house", "Top", ""), ("#app", "layers", "The app", "1"), ("#phone", "smartphone", "Phone and web", "2"),
+           bar([("#top", "house", "Top", ""), ("#about", "info", "In one minute", "1"), ("#how", "list", "How it works", "2"),
                 ("#safety", "shield-check", "Safety", "3"), ("#honest", "heart-handshake", "Honest by design", "4"),
                 ("#hood", "network", "No middle", "5"), ("#new", "sparkles", "What's new", "6"), ("#data", "key-round", "Your data", "7"),
-                ("#screens", "layout-grid", "Every screen", f"{len(S)}"), ("#pilot", "map-pin", "Start a pilot", "8"), ("queer.html", "heart-handshake", "LGBTQ+", ""), ("manual.html", "book-open", "User's Guide", "")])]
+                ("#screens", "gallery-horizontal", "Closer look", f"{len(S)}"), ("#pilot", "map-pin", "Start a pilot", "8"),
+                ("#faq", "circle-help", "Questions", "9"), ("manual.html", "book-open", "User's Guide", "")])]
     out.append(f'''<header class="hero" id="top"><div class="wrap">
 <a class="brand" href="#top">{ic("heart", 30)}Love</a>
-<div class="pill"><b>PILOT</b>Opens area by area, wherever enough people want it. iPhone, Android and web.<a class="rainbow" href="queer.html">LGBTQ+ at Love</a></div>
+<div class="pill"><b>PILOT</b>Opens area by area, wherever enough people want it. iPhone, Android, desktop and web.</div>
 <h1>Dating without a company in the middle.</h1>
 <p class="lead">Real, verified people near you. Your phone holds your identity, your matches and your messages. No ads, no paid boosts, no server that owns your love life. We hope you leave together.</p>
-<div class="buttons"><a class="b primary" href="#pilot">{ic("map-pin", 17)}Start a pilot in your area</a><a class="b" href="manual.html">{ic("book-open", 17)}User's Guide</a><a class="b" href="#hood">{ic("network", 17)}How it works</a></div>
-<p class="fine">Free and open source. Run by a foundation. Nobody, including us, sees your ID.</p></div></header>''')
+<div class="buttons"><a class="b primary" href="#pilot">{ic("map-pin", 17)}Start a pilot in your area</a><a class="b" href="#how">{ic("list", 17)}How it works</a><a class="b" href="specs.html">{ic("cpu", 17)}Tech specs</a></div>
+<p class="fine">Free and open source. Run by a foundation. Nobody, including us, sees your ID.</p>
+<div class="hero-shot">{img("w01-web-deck", lazy=False)}</div></div></header>''')
 
-    # 1 the app, annotated
-    dots = "".join(f'<a class="callout" href="#n{k+1}" data-n="{k+1}" style="left:{x}%;top:{y}%">{k+1}</a>' for k, (x, y, _) in enumerate(CALLOUTS))
-    notes = "".join(f'<li id="n{k+1}" data-n="{k+1}"><b class="n">{k+1}</b><div>{t}</div></li>' for k, (_, _, t) in enumerate(CALLOUTS))
-    out.append(win("app", "layers", "Today's deck", ["Today's deck", "View", "Go"],
-        "A small deck a day, and a reason under every card.",
-        "Love shows you a few verified people each morning, ranked on your own device. When the deck is done, it's done: go outside.",
-        f'<div class="shot">{img("w01-web-deck", lazy=False)}{dots}</div><ul class="notes">{notes}</ul>'))
+    out.append(win("about", "info", "In one minute", ["About", "Why", "Go"],
+        "A dating app that works for you, not for a company.",
+        "Most dating apps make money when you keep swiping. Love is built the other way round: nobody profits from your time, so everything is designed to help you meet someone and leave.",
+        '<div class="cols3">'
+        f'<div><h3>{ic("heart")} What it is</h3><p>A dating and friendship app for verified adults, on your phone, computer and the web. You see a small daily deck of real people nearby, match when it\'s mutual, chat, video date and meet.</p></div>'
+        f'<div><h3>{ic("sparkles")} What\'s different</h3><p>There is no company server. Your phone holds your identity and your data; homes and volunteers keep the network running, and they only ever handle sealed data they can\'t read.</p></div>'
+        f'<div><h3>{ic("landmark")} Who runs it</h3><p>Volunteers and a small Dutch foundation with a charter that bans engagement tricks. The protocol is public domain and the code is open source, so anyone can check it.</p></div></div>'))
 
-    # 2 phone and web
-    strip = "".join(fig(i) for i in ["m01-welcome", "m02-verify", "m03-deck", "m04-match", "m05-chat", "m06-call"])
-    out.append(win("phone", "smartphone", "Phone and web", ["Phone", "Web", "Go"],
-        "Your phone is you. The web is a window onto it.",
-        "Verification tap-reads the chip in your ID card, on your phone, in about two minutes. A browser can't read ID chips, so the web app links to a verified phone with a QR code and works as one of your devices.",
-        f'<div class="strip">{strip}</div>' + gap(30) +
-        f'<div class="duo">{fig("w03-web-onboarding")}{fig("gm-33-onb-ready")}</div>'))
+    steps = "".join(f'<li><b class="n">{k+1}</b><div><b>{t}.</b> {d}</div></li>' for k, (_, t, d) in enumerate(HOW))
+    notes = "".join(f'<li><div><b>{t}.</b> {d}</div></li>' for t, d in CARD_NOTES)
+    out.append(win("how", "list", "How it works", ["Steps", "Card", "Go"],
+        "From verifying to leaving together, in six steps.",
+        "Love asks for less than other apps, and gives you more control at every step.",
+        f'<ol class="notes steps">{steps}</ol><h3 style="margin:34px 0 8px">On every card</h3><ul class="notes plain">{notes}</ul>'))
 
-    # 3 safety
-    saf = "".join(fig(i) for i in ["gm-10-scam-why", "gm-11-nudity-shield", "gm-12-share-date", "gm-09-report", "gm-44-block", "gm-16-labelers"])
-    cards = "".join(f'<div class="c"><h3>{ic(a)}{b}</h3><p>{c}</p></div>' for a, b, c in [
-        ("shield-alert", "Scam copilot", "Spots money stories and pressure, on your device, and explains why."),
-        ("eye-off", "Nudity shield", "Unexpected explicit images arrive blurred. Tap to see, or block and report."),
-        ("map-pin", "Share my date", "Send where and when to a friend, with a check-in timer. We never see it."),
-        ("flag", "Signed reports", "Messages carry their sender's signature, so moderators know they weren't edited."),
-        ("users", "Moderation you choose", "Pick the community labelers you trust. Nobody controls them all."),
-        ("lock", "App lock and panic wipe", "Face ID, a disguised icon, and a wipe you can trigger in one move.")])
     out.append(win("safety", "shield-check", "Safety", ["Safety", "Report", "Help"],
         "Safety that works without watching you.",
-        "Every protection runs on your phone. Nothing reads your chats on a server, because there is no server.",
-        f'<div class="strip">{saf}</div><div class="cards">{cards}</div>'))
+        "Every protection runs on your phone. Nothing reads your chats on a server, because there is no server. Only verified adults can publish a card, like or chat, so bots and fake profiles have a hard time getting in.",
+        textcards([
+        ("shield-alert", "Scam copilot", "Spots money stories and pressure, on your device, and explains why in plain words."),
+        ("eye-off", "Nudity shield", "Unexpected explicit images arrive blurred. Tap to see, or block and report."),
+        ("map-pin", "Share my date", "Send where and when to a friend, with a check-in timer. Love never sees the plan."),
+        ("flag", "Signed reports", "Messages carry their sender's signature, so moderators know they weren't edited."),
+        ("users", "Moderation you choose", "Pick the community labelers you trust. Every label has a reason, an expiry and an appeal."),
+        ("lock", "App lock and panic wipe", "Face ID, a disguised icon, notifications without content, and a wipe you can trigger in one move.")])))
 
-    # 4 honest by design
     nums = "".join(f'<div class="c"><div class="big">{n}</div><h3>{t}</h3><p>{d}</p></div>' for n, t, d in [
         ("12", "likes a day", "So each one means something. They can't be bought."),
         ("7", "conversations at once", "Close one to open the next. Attention is the point."),
         ("1", "rose a week", "The strongest signal you can send, and it's rare on purpose."),
         ("500", "people before an area opens", "In balance, so nobody joins an empty room."),])
-    hon = "".join(fig(i) for i in ["gm-03-deck-end", "gm-08-budget-empty", "gm-07-focus-full", "gm-04-waitlist", "gm-43-graduation"])
     out.append(win("honest", "heart-handshake", "Honest by design", ["Limits", "Why", "Go"],
         "Built to be deleted, happily.",
-        "Dating apps earn more when you stay single. Love has nothing to sell you, so the limits are there to help, and the only number we celebrate is people who leave together.",
-        f'<div class="cards" style="margin-top:0;margin-bottom:30px">{nums}</div><div class="strip">{hon}</div>'))
+        "Dating apps earn more when you stay single. Love has nothing to sell you, so the limits are there to help, the deck ends every day, and the only number we celebrate is people who leave together.",
+        f'<div class="cards" style="margin-top:0">{nums}</div>'))
 
-    # 5 no middle
     term = '''<div class="term"><div class="term-h"><i></i><i></i><i></i>&nbsp; home node · raspberry pi</div><pre><span class="p">$</span> love-node status
 <span class="d">identity</span>   luca · verified 18+ · 3 devices
 <span class="d">reachable</span>  <span class="ok">yes</span> · UPnP port 4242 · relayed fallback ready
 <span class="d">mailbox</span>    3 sealed messages held while phone slept
-<span class="d">anchors</span>    4 in Groningen area · 2 witnesses agree
-<span class="d">photos</span>     released to 2 verified viewers today
-<span class="d">server</span>     <span class="ok">none</span>, there isn't one
-
-<span class="p">$</span> love-node verify-release
-0.9.2  sha256 9f3c…a1e7  <span class="ok">✓ 2 of 3 maintainers</span>  <span class="ok">✓ 3 rebuilds match</span></pre></div>'''
+<span class="d">anchors</span>    4 in this area · 2 witnesses agree
+<span class="d">server</span>     <span class="ok">none</span>, there isn't one</pre></div>'''
     out.append(win("hood", "network", "Under the hood", ["Network", "Nodes", "Go"],
         "No company in the middle. Just phones, homes and neighbours.",
         "Your phone holds your keys. An optional home node, a laptop, NAS or Raspberry Pi, keeps you reachable when your phone sleeps. Nearby volunteers relay scrambled data they can't read.",
-        f'<div class="split"><div>{fig("w05-web-hood")}</div><div>{term}<div class="cards" style="grid-template-columns:1fr">'
-        f'<div class="c"><h3>{ic("server")}Help the network</h3><p>Plugged in and on Wi-Fi? Relay for others, with caps you set.</p></div>'
-        f'<div class="c"><h3>{ic("shield-check")}Is this the real Love?</h3><p>Reproducible builds, signed by maintainers. The app checks itself.</p></div></div></div></div>'))
+        f'<div class="split"><div><p>When your phone is asleep, messages wait in sealed mailboxes on a few nodes nearby. Phones connect directly when they can and through a relay when they can\'t, and you never configure a port.</p>'
+        f'<p style="margin-top:12px">Releases are built reproducibly and signed by several maintainers, so the app can check that it\'s the real one.</p>'
+        f'<div class="buttons" style="margin-top:20px"><a class="b" href="specs.html">{ic("cpu", 17)}Full tech specs</a></div></div>{term}</div>'))
 
-    # 5b what's new: the combination
     eli = "".join(f'<div class="c"><h3>{ic(a)}{b}</h3><p>{c}</p></div>' for a, b, c in INNOV_ELI5)
     out.append(win("new", "sparkles", "What's new", ["Explain", "Like I'm five", "Go"],
         "Old, trusted parts. A combination nobody has built.",
@@ -258,22 +294,12 @@ def index():
         f'<div class="cards" style="margin-top:0">{eli}</div>'
         f'<div class="buttons" style="margin-top:26px"><a class="b primary" href="manual.html#ch8">{ic("library", 17)}Read the in-depth chapter, with sources</a></div>'))
 
-    # 6 your data
-    dat = "".join(fig(i) for i in ["gm-17-link-device", "gm-18-backup", "gm-19-recovery", "gm-20-export", "gm-21-delete", "gm-06b-card-preview-discreet"])
     out.append(win("data", "key-round", "Your data", ["Identity", "Backup", "Go"],
         "Your identity lives on your devices, not in our database.",
-        "Link a laptop, keep a passkey backup and a printed recovery card, export everything, or delete it all. Discreet mode keeps your face hidden until there's a match.",
-        f'<div class="strip">{dat}</div>'))
+        "There is no account on a server to hack, sell or subpoena. You hold the keys, and every way back in is one you set up yourself.",
+        textcards(DATA)))
 
-    # 7 every screen
-    chips = '<button aria-pressed="true" data-g="all">All</button>' + "".join(f'<button data-g="{g}">{t}</button>' for g, t in GROUPS) + \
-            '<button data-g="lgbtq" class="rchip">LGBTQ+ safety</button><button data-g="mobile">Phone only</button><button data-g="web">Web only</button>'
-    grid = "".join(f'<figure class="{"web" if is_web(i) else "ph"}" data-g="{g}" data-tags="{"lgbtq" if i in LGBTQ else ""}" data-id="{i}">{img(i)}<figcaption><b>{t}</b><span>{c}</span></figcaption></figure>'
-                   for i, t, c, g, _ in S)
-    out.append(win("screens", "layout-grid", "Every screen", ["Screens", "Filter", "View"],
-        f"{len(S)} screens, in light, dark and night.",
-        "Every mockup, phone and web. Switch the look in the bar at the top right; click any screen to open it large.",
-        f'<div class="chips">{chips}<span class="count"></span></div><div class="grid">{grid}</div>'))
+    out.append(carousel())
 
     reqs = "".join(f'<div class="c"><div class="big">{n}</div><h3>{t}</h3><p>{d}</p></div>' for n, t, d in PILOT_REQS)
     steps = "".join(f'<li><b class="n">{k+1}</b><div>{t}</div></li>' for k, t in enumerate(PILOT_STEPS))
@@ -281,12 +307,21 @@ def index():
         "Start a pilot in your area.",
         "Love doesn't launch countries. It opens one area at a time, when enough people there want it. The rules are loose on purpose, and every phone checks them by itself: no server decides.",
         f'<div class="cards" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">{reqs}</div><h3 style="margin:34px 0 4px">How an area opens</h3><ul class="notes">{steps}</ul>'
-        f'<div class="split" style="margin-top:30px">{fig("gw-04-waitlist")}<div><p class="soft">Groningen is the first pilot: compact, a quarter of its residents studying, a visible LGBTQ+ community, and strong clubs and choirs. Any town or region can be next.</p>'
-        f'<div class="buttons" style="margin-top:20px"><a class="b primary" href="manual.html">{ic("book-open", 17)}Read the User’s Guide</a><a class="b" href="#hood">{ic("server", 17)}Run a home node</a><a class="b" href="queer.html">{ic("heart-handshake", 17)}LGBTQ+ at Love</a></div></div></div>'))
+        f'<p class="soft" style="margin-top:20px">Groningen is the first pilot: compact, a quarter of its residents studying, and strong clubs, choirs and communities. Any town or region can be next.</p>'
+        f'<div class="buttons" style="margin-top:20px"><a class="b primary" href="manual.html">{ic("book-open", 17)}Read the User’s Guide</a><a class="b" href="#hood">{ic("server", 17)}Run a home node</a></div>'))
 
-    out.append(f'''<footer><div class="wrap"><div><b>Love</b> · {DOMAIN}<br>A self-sovereign, peer-to-peer dating protocol and app.</div>
-<div><a href="queer.html">LGBTQ+ at Love</a> · <a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a><br>Mockups shown are design previews; details may change before release.<br>Icons: Lucide (ISC).</div></div></footer>{SCRIPT}''')
+    faq = "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
+    out.append(win("faq", "circle-help", "Questions", ["FAQ", "Help"],
+        "Questions people ask.",
+        "Short answers. The User's Guide and the tech specs have the long ones.",
+        f'<div class="faq">{faq}</div>'))
+
+    out.append(FOOTER)
     (ROOT / "index.html").write_text("\n".join(out))
+
+FOOTER = f'''<footer><div class="wrap"><div><b>Love</b> · {DOMAIN}<br>A self-sovereign, peer-to-peer dating protocol and app.</div>
+<div><a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a> · <a href="specs.html">Tech specs</a> · <a href="queer.html">LGBTQ+ at Love</a><br>Mockups shown are design previews; details may change before release.<br>Icons: Lucide (ISC).</div></div></footer>{SCRIPT}'''
+
 
 # screens in the User's Guide LGBTQ+ chapter, plus their web counterparts
 LGBTQ = {"gm-02-preferences", "gw-02-preferences", "gm-23-partner-link", "gw-23-partner-link", "gm-33-onb-ready",
@@ -583,7 +618,7 @@ def queer():
                 ("index.html#pilot", "map-pin", "Start a pilot", ""), ("manual.html", "book-open", "User's Guide", "")])]
     out.append(f'''<header class="hero q" id="top"><div class="wrap">
 <a class="brand" href="index.html">{ic("heart", 30)}Love</a>
-<div class="pill"><span class="rainbow">LGBTQ+ at Love</span></div>
+<div class="pill"><b>GUIDE</b>LGBTQ+ at Love</div>
 <h1>Queer safety, built into the protocol.</h1>
 <p class="lead">Mainstream apps learned the hard way that dating data can out people, locate them, and put them at risk. Love was designed around that from the first line of the spec: open genders, mutual filters, verification that can't be traced back to you, and location that can't be pinned down.</p>
 <div class="buttons"><a class="b primary" href="#outing">{ic("shield-check", 17)}How verification protects you</a><a class="b" href="#limits">{ic("info", 17)}What we can't protect</a><a class="b" href="index.html#screens-lgbtq">{ic("layout-grid", 17)}See the screens</a></div>
@@ -690,6 +725,105 @@ def queer():
 <div>Describes the planned design. Details may change before release.<br>Icons: Lucide (ISC).</div></div></footer>{SCRIPT}''')
     (ROOT / "queer.html").write_text("\n".join(out))
 
+# ------------------------------------------------------------------ specs.html
+# (title, [ (heading, value-or-None, body-html) ]), from PLAN.md §3.9, §5.3, §7, §8–§11
+SPECS = [
+ ("Platforms", [
+  ("Phones", None, "<ul><li>iOS 16 or later (arm64)</li><li>Android 8 or later (arm64-v8a, armeabi-v7a, x86_64)</li></ul>"),
+  ("Computers", None, "<ul><li>macOS 12 or later (Apple silicon and Intel)</li><li>Windows 10 and 11 (x86_64, arm64)</li><li>Linux (x86_64, aarch64; riscv64 best effort)</li></ul>"),
+  ("Web", None, "<p>Progressive web app in current browsers, linked to a verified phone by QR code. WebTransport and WebRTC, keys held non-extractably in WebCrypto.</p>"),
+  ("Home node and CLI", None, "<p>Headless daemon and CLI on Linux, macOS, Windows, FreeBSD, OpenBSD and NetBSD. Packages for Umbrel, Start9, YunoHost, OpenWrt and NixOS.</p>"),
+ ]),
+ ("Verification", [
+  ("Documents", None, "<p>Passports and ID cards with an NFC chip (ICAO 9303), read on the phone. Dutch and German documents first.</p>"),
+  ("What is proven", None, "<p>“A real, unique adult (18+)”, in zero knowledge. No name, number, photo or birth date leaves the phone.</p>"),
+  ("Unlinkability", None, "<p>The registry stores a document fingerprint bound to an anonymous membership token. A profile proves membership with its own separate fingerprint, so an issuing state can't tell which profile is whose.</p>"),
+  ("Time to verify", "≈ 2 min", "<p>Full onboarding: median 4 minutes or less, with at least 90 % completing it unaided, including people over 60.</p>"),
+ ]),
+ ("Cryptography", [
+  ("Identity keys", None, "<p>Ed25519 identity and rotation keys, with a key event log so keys can be rotated and devices revoked.</p>"),
+  ("Device keys", None, "<p>P-256, held in Secure Enclave, StrongBox, TPM or WebCrypto, never exported.</p>"),
+  ("Encryption", None, "<p>Post-quantum hybrid from day one: X-Wing (X25519 + ML-KEM-768) key encapsulation, ChaCha20-Poly1305 or AES-256-GCM.</p>"),
+  ("Proofs and hashes", None, "<p>Groth16 zero-knowledge proofs (or a universal-setup system), BLAKE3 for content, Poseidon inside circuits. No home-made primitives.</p>"),
+ ]),
+ ("Messaging and calls", [
+  ("Chat", None, "<p>MLS (RFC 9420) through OpenMLS. Every match is a group of both people's devices, so multi-device sync is built in. Messages are signed, so reports can be verified.</p>"),
+  ("Likes", None, "<p>Sealed with HPKE (RFC 9180). The network carries them without learning who liked whom; matches are detected on the phones.</p>"),
+  ("Video dates", None, "<p>WebRTC, peer to peer or through a blind relay. Signalling travels inside the encrypted chat. Cameras start off; no recording feature.</p>"),
+  ("Push", None, "<p>Content-free wake-ups through APNs, FCM or UnifiedPush, via several independent stateless gateways. Desktops and home nodes need none.</p>"),
+ ]),
+ ("Network", [
+  ("Transport", None, "<p>QUIC with TLS 1.3 (RFC 9000/9001); WebTransport and WebRTC for browsers; TCP/TLS and WebSocket on port 443 as fallbacks.</p>"),
+  ("Connectivity", None, "<p>LAN, then IPv6, then hole punching, then relay. Nobody ever configures a port.</p>"),
+  ("Overlay", None, "<p>Kademlia DHT with S/Kademlia disjoint lookups and IP/ASN diversity limits, built on rust-libp2p modules.</p>"),
+  ("Node roles", None, "<ul><li>Leaf: phones and browsers</li><li>Home node: your own laptop, NAS or Raspberry Pi</li><li>Anchor: opt-in volunteers who store and relay sealed data, with caps, never on battery</li></ul>"),
+ ]),
+ ("Discovery and location", [
+  ("Area", "≈ 36 km²", "<p>Location becomes an H3 hexagon (resolution 6) on the phone. Coordinates never leave it. Discreet mode widens it to about 250 km².</p>"),
+  ("Distance shown", None, "<p>In buckets only: under 10 km, under 25 km and so on, which makes trilateration impossible.</p>"),
+  ("Profile stubs", "≈ 500 B", "<p>Synced openly within a region by set reconciliation. A metro area of 50,000 profiles is about 25 MB once, then 3–4 MB a day.</p>"),
+  ("Expiry", "7 days", "<p>Cards expire unless renewed, so there are no zombie profiles.</p>"),
+ ]),
+ ("Profiles and media", [
+  ("Photos", "up to 6", "<p>Captured in the app, about 200 KB each.</p>"),
+  ("Films", "up to 2 × 15 s", "<p>H.264 High 720p, about 2 MB each, with captions transcribed on the device (WebVTT).</p>"),
+  ("Locked media", None, "<p>Each look is an anonymous, budgeted key request. Keys are held 3-of-7 by threshold keyholders; media is seeded by the owner and 5 anchors.</p>"),
+  ("Streaming", None, "<p>Content-addressed chunks hashed with BLAKE3, so films start playing before they finish downloading.</p>"),
+ ]),
+ ("Limits", [
+  ("Likes", "12 / day", "<p>So each one means something.</p>"),
+  ("Profile unlocks", "40 / day", "<p>Deliberate browsing, and expensive scraping.</p>"),
+  ("Roses", "1 / week", "<p>A rare, costly signal.</p>"),
+  ("Open conversations", "7 per mode", "<p>Less ghosting, more depth. Reports: 10 a day, against brigading.</p>"),
+ ]),
+ ("Performance", [
+  ("Cold start", "≤ 1.5 s", "<p>On a mid-range 2022 phone.</p>"),
+  ("Next card", "≤ 100 ms", "<p>95th percentile, prefetched. A card on a cold 4G connection: first frame within 1.5 s.</p>"),
+  ("Messages and calls", "< 1 s", "<p>Message delivery, median, both online. Video date from tap to ringing: 3 s or less. Match notification to a sleeping phone: under 30 s.</p>"),
+  ("Battery and data", "≤ 2 % / day", "<p>Background battery. Mobile data: 30 MB a day or less typically; heavy syncs on Wi-Fi only. Crash-free sessions: 99.8 % or more.</p>"),
+ ]),
+ ("Safety and moderation", [
+  ("Who can act", None, "<p>Only verified, unique adults can publish a card, unlock media, like or chat. Visitors can look around, blurred, and never be seen.</p>"),
+  ("On-device protection", None, "<p>Scam copilot, nudity shield, app lock, disguised icon, content-free notifications and panic wipe.</p>"),
+  ("Reports", None, "<p>Verifiable: signed messages chosen by the reporter, seen only by the moderators they trust.</p>"),
+  ("Labelers", None, "<p>Pluggable and plural, AT Protocol-style. Every label has a reason, an expiry and an appeal path.</p>"),
+ ]),
+ ("Accessibility and languages", [
+  ("Standard", "WCAG 2.2 AA", "<p>VoiceOver and TalkBack on every element, buttons for every gesture, reduced motion and a high-contrast theme.</p>"),
+  ("Text size", "200 %", "<p>Dynamic Type and font scaling hold their layout at 200 %.</p>"),
+  ("Languages", None, "<p>Dutch, English and German at launch, with full internationalisation and right-to-left layouts from day one.</p>"),
+  ("Inclusion", None, "<p>Gender and orientation are open sets. Partner, friends or both; intents and relationship styles said up front.</p>"),
+ ]),
+ ("Software and releases", [
+  ("Core", None, "<p>Memory-safe Rust core with SDKs for other languages. Local store: SQLite with SQLCipher.</p>"),
+  ("App", None, "<p>Flutter reference app on iOS, Android, macOS, Windows, Linux and the web, through flutter_rust_bridge.</p>"),
+  ("Releases", None, "<p>Reproducible builds, threshold-signed by maintainers, logged publicly, with an in-app “Is this the real Love?” check.</p>"),
+  ("Distribution", None, "<p>App Store and EU alternative marketplaces, Google Play, F-Droid, direct APK, desktop installers and the web app.</p>"),
+ ]),
+ ("Licence and governance", [
+  ("Specification", "CC0", "<p>Public domain. Each layer is a numbered Love Proposal (LP) with test vectors.</p>"),
+  ("Code", "0BSD", "<p>Permissive, no conditions. Anyone can build compatible apps; a nightly interop matrix checks them.</p>"),
+  ("Steward", None, "<p>A small Dutch foundation (stichting) with a charter that bans engagement tricks. It holds no user data and publishes a transparency report.</p>"),
+  ("Funding", None, "<p>Grants, donations and optional “it worked” tips. No ads, no subscriptions, no selling data.</p>"),
+ ]),
+]
+
+def specs():
+    slug = lambda t: re.sub(r"[^a-z]+", "-", t.lower()).strip("-")
+    out = [head("Love: tech specs", "Technical specifications for Love 1.0: platforms, verification, cryptography, network, limits and performance."),
+           bar([("index.html", "house", "Home", ""), ("#top", "cpu", "Top of specs", ""), ("index.html#screens", "gallery-horizontal", "Closer look", ""), ("manual.html", "book-open", "User's Guide", "")])]
+    jump = "".join(f'<a href="#{slug(t)}">{t}</a>' for t, _ in SPECS)
+    rows = []
+    for t, items in SPECS:
+        body = "".join(f'<div class="spec"><h3>{h}</h3>{f"<span class=v>{v}</span>" if v else ""}{b}</div>' for h, v, b in items)
+        rows.append(f'<section class="srow" id="{slug(t)}"><h2>{t}</h2><div class="body">{body}</div></section>')
+    out.append(f'''<main class="specs" id="top"><a class="brand" href="index.html" style="margin:40px 0 0">{ic("heart", 30)}Love</a>
+<h1>Tech specs</h1><p class="intro">What Love 1.0 is built on and the targets it has to meet before release. These are design targets from the public plan, not measurements yet.</p>
+<nav class="sjump" aria-label="Sections">{jump}</nav>{"".join(rows)}
+<p class="specnote">Planned specifications; details may change before release. Performance figures are release gates: a version that misses them doesn't ship. The full plan, with reasons for each choice, is in the project repository.</p></main>''')
+    out.append(FOOTER)
+    (ROOT / "specs.html").write_text("\n".join(out))
+
 # ------------------------------------------------------------------ images + assets
 def images():
     for theme, d in THEMES.items():
@@ -708,7 +842,7 @@ def images():
 if __name__ == "__main__":
     (ROOT / "style.css").write_text((ROOT / "src/style.css").read_text())
     (ROOT / "site.js").write_text((ROOT / "src/site.js").read_text())
-    index(); manual(); queer()
+    index(); manual(); queer(); specs()
     if "--no-images" not in sys.argv:
         images()
     print("site built:", ROOT)

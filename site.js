@@ -1,4 +1,4 @@
-// Theme switching (swaps every screenshot), gallery filters, callouts, lightbox, book mode.
+// Theme switching (swaps every screenshot), screenshot carousel, callouts, lightbox, book mode.
 (() => {
   const root = document.documentElement;
   const shots = () => document.querySelectorAll("img[data-shot]");
@@ -19,32 +19,48 @@
     el.addEventListener("mouseleave", () => both().forEach(x => x.classList.remove("hot")));
   });
 
-  // gallery filters
-  const chips = document.querySelectorAll(".chips button");
-  const figs = document.querySelectorAll(".grid figure");
-  const count = document.querySelector(".chips .count");
-  function filter(g) {
-    let k = 0;
-    figs.forEach(f => {
-      const web = f.classList.contains("web");
-      const show = g === "all" || f.dataset.g === g || (f.dataset.tags || "").split(" ").includes(g) || (g === "web" && web) || (g === "mobile" && !web);
-      f.hidden = !show; if (show) k++;
-    });
-    chips.forEach(c => c.setAttribute("aria-pressed", c.dataset.g === g));
-    if (count) count.textContent = `${k} screens`;
+  // "Take a closer look" carousel: chapter tabs, paddles, dots
+  const tabs = [...document.querySelectorAll(".ctabs button")];
+  const tracks = [...document.querySelectorAll(".track")];
+  const pp = document.querySelector(".paddles .pp"), pn = document.querySelector(".paddles .pn");
+  const dots = document.querySelector(".closer .dots");
+  const active = () => tracks.find(t => !t.hidden);
+  function sync() {
+    const t = active(); if (!t) return;
+    const max = t.scrollWidth - t.clientWidth;
+    pp.disabled = t.scrollLeft < 8; pn.disabled = t.scrollLeft > max - 8;
+    const slides = [...t.children], left = t.getBoundingClientRect().left;
+    let cur = 0;
+    slides.forEach((s, k) => { if (s.getBoundingClientRect().left - left < t.clientWidth * 0.4) cur = k; });
+    if (t.scrollLeft > max - 8) cur = slides.length - 1;
+    [...dots.children].forEach((d, k) => d.classList.toggle("on", k === cur));
   }
-  chips.forEach(c => c.addEventListener("click", () => filter(c.dataset.g)));
-  // links like index.html#screens-lgbtq open the gallery with that filter on
+  function pick(g) {
+    if (!tabs.length) return false;
+    const tab = tabs.find(b => b.dataset.g === g) || tabs[0];
+    tabs.forEach(b => b.setAttribute("aria-selected", b === tab));
+    tracks.forEach(t => { t.hidden = t.dataset.g !== tab.dataset.g; });
+    const t = active(); t.scrollLeft = 0;
+    dots.innerHTML = [...t.children].map(() => "<i></i>").join("");
+    sync(); return true;
+  }
+  if (tabs.length) {
+    tabs.forEach(b => b.addEventListener("click", () => pick(b.dataset.g)));
+    tracks.forEach(t => t.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true }));
+    const step = d => { const t = active(); t.scrollBy({ left: d * t.clientWidth * 0.8 }); };
+    pp.onclick = () => step(-1); pn.onclick = () => step(1);
+    addEventListener("resize", sync);
+    pick(tabs[0].dataset.g);
+  }
+  // links like index.html#screens-lgbtq open the carousel on that chapter
   function fromHash() {
     const m = location.hash.match(/^#screens-([\w-]+)$/);
-    if (!chips.length || !m) return false;
-    const g = [...chips].some(c => c.dataset.g === m[1]) ? m[1] : "all";
-    filter(g);
+    if (!m || !pick(m[1])) return false;
     const go = () => document.getElementById("screens").scrollIntoView({ behavior: "instant" });
     go(); addEventListener("load", go, { once: true }); setTimeout(go, 600);
     return true;
   }
-  if (chips.length && !fromHash()) filter("all");
+  fromHash();
   addEventListener("hashchange", fromHash);
 
   // lightbox
@@ -59,7 +75,7 @@
     lb.classList.add("on");
   }
   document.querySelectorAll("figure[data-id], .strip figure, .duo figure").forEach(f => f.addEventListener("click", () => {
-    const scope = f.closest(".grid, .strip, .duo, .split") || document;
+    const scope = f.closest(".track, .grid, .strip, .duo, .split") || document;
     list = [...scope.querySelectorAll("figure")].filter(x => !x.hidden);
     show(list.indexOf(f));
   }));
