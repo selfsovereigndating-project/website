@@ -24,7 +24,7 @@ pages:
   image: alpine:3.20
   script:
     - mkdir -p public
-    - cp index.html manual.html queer.html specs.html style.css site.js public/
+    - cp index.html manual.html queer.html specs.html map.html style.css site.js public/
     - cp -r img public/
   artifacts:
     paths:

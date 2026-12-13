@@ -304,3 +304,22 @@ ol.notes{padding:0}
 .sjump a{color:var(--soft);text-decoration:none}.sjump a:hover{color:var(--accent)}
 @media (max-width:860px){.srow{grid-template-columns:1fr;gap:14px}.srow .body{grid-template-columns:1fr}}
 @media (min-width:1100px){.specs{padding-right:240px}}
+
+/* carousel: tiles hug the screenshot, no letterbox bands */
+.slide .tile{height:auto;background:none;box-shadow:none;border-radius:0;overflow:visible;display:block}
+.slide .tile img{width:100%;height:auto;max-width:100%;border-radius:22px;box-shadow:var(--shadow)}
+.slide.web .tile img{border-radius:14px}
+@media (max-width:860px){.slide .tile{height:auto}}
+
+/* map placeholder: full-page */
+.mapfull{position:fixed;inset:0;z-index:0;display:flex;align-items:flex-end;padding:40px;
+  background:radial-gradient(circle at 30% 40%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 40%),
+  repeating-linear-gradient(60deg,transparent 0 38px,color-mix(in srgb,var(--ink) 7%,transparent) 38px 39px),
+  repeating-linear-gradient(-60deg,transparent 0 38px,color-mix(in srgb,var(--ink) 7%,transparent) 38px 39px),
+  repeating-linear-gradient(0deg,transparent 0 38px,color-mix(in srgb,var(--ink) 7%,transparent) 38px 39px),var(--bg)}
+.mapcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:26px 30px;max-width:460px}
+.mapcard h1{font-size:30px;margin:14px 0 8px}
+.mapcard p{color:var(--soft);font-size:15px;margin-bottom:10px}
+.legend{list-style:none;display:flex;gap:18px;padding:0;margin:6px 0 12px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend .open{background:var(--accent)}.legend .forming{border:2px dashed var(--accent)}

@@ -49,7 +49,7 @@ S = [
  ("m04-match", "It's a match", "Both of you liked each other. Nobody saw the likes before.", "Talk", 3),
  ("w09-web-match", "Match, web", "Say something real, or plan a video date.", "Talk", 3),
  ("m05-chat", "Chat", "End-to-end encrypted, device to device.", "Talk", 3),
- ("w02-web-chat", "Chat, web", "The scam copilot runs locally and only speaks up when it matters.", "Talk", 3),
+ ("w02-web-chat", "Chat, web", "The anti-scam coach runs locally and only speaks up when it matters.", "Talk", 3),
  ("m06-call", "Video date", "Peer-to-peer video. Camera starts off.", "Talk", 3),
  ("w04-web-call", "Video date, web", "Blur your background, hang up any time.", "Talk", 3),
  ("gm-28-incoming-call", "Incoming call", "Shows like a normal phone call.", "Talk", 3),
@@ -159,7 +159,7 @@ def bar(nav):
     return f'''<aside class="bar" aria-label="Site bar"><div class="bar-head">{ic("heart", 16)}Love<button type="button" aria-label="Fold the bar" onclick="this.closest('.bar').classList.toggle('folded')">«</button></div>
 <div class="bar-body"><div class="bar-label">Look</div><div class="themes" role="group" aria-label="Theme">
 <button data-t="light">{ic("sun", 15)}Light</button><button data-t="dark">{ic("moon", 15)}Dark</button><button data-t="night">{ic("sparkles", 15)}Night</button></div>
-<div class="bar-label">Go</div><nav>{links}<a class="rb" href="queer.html"><i class="ring" aria-hidden="true"></i>LGBTQ+ at Love<span></span></a><a href="specs.html">{ic("cpu", 15)}Tech specs<span></span></a></nav>
+<div class="bar-label">Go</div><nav>{links}<a class="rb" href="queer.html"><i class="ring" aria-hidden="true"></i>LGBTQ+ at Love<span></span></a><a href="specs.html">{ic("cpu", 15)}Tech specs<span></span></a><a href="map.html">{ic("map", 15)}Where it's open<span></span></a></nav>
 <div class="meter"><a href="index.html#pilot">Your area · 312 of 500</a><i><b style="width:62%"></b></i></div></div></aside>'''
 
 SCRIPT = f'''<div class="lb" role="dialog" aria-modal="true" aria-label="Screenshot"><button class="x" aria-label="Close">×</button><button class="nav prev" aria-label="Previous">‹</button><img alt=""><p></p><button class="nav next" aria-label="Next">›</button></div>
@@ -188,14 +188,14 @@ HOW = [
  ("heart-handshake", "Meet, and leave together", "Share your date plan with a friend. When it works out, tap “We're together” and pause your profile. That's the goal."),
 ]
 FAQ = [
- ("Is Love free?", "Yes. There is nothing to buy: no subscriptions, no boosts, no paid likes. Love is run by a small Dutch foundation funded by grants, donations and optional “it worked” tips."),
- ("Who can see my profile?", "Only verified adults near you. Visitors who haven't verified see a blurred preview at most, and in Discreet mode not even that. Your exact location is never shared."),
- ("Do you see my ID?", "No. Your phone reads the chip and proves, with zero-knowledge cryptography, that you're a real, unique adult. The ID data never leaves the phone, and the registry can't link your document to your profile."),
- ("What if I lose my phone?", "Restore from your passkey backup, your printed recovery card, or another linked device. As a last resort you can verify again and start fresh."),
- ("Where is Love available?", "Area by area, wherever about 500 verified people want it. Groningen is the first pilot; you can help start one where you live."),
- ("Is my data sold or used for ads?", "There are no ads and no company holding your data. Your matches and messages live on your devices and are end-to-end encrypted."),
+ ("Is Love free as in “beer” or as in “speech”?", "Both. Free as in beer: it costs nothing, and there is nothing to buy: no subscriptions, no boosts, no paid likes. Free as in speech: the protocol is public domain and the code is open source, so anyone can read it, check it, change it or build their own compatible app. No one can lock you in or take it away. The volunteers who run it are supported by grants, donations and optional “it worked” tips."),
+ ("Who can see my profile?", "Only verified adults near you. Visitors who haven't verified see a blurred preview at most, and in Discreet mode not even that. Your exact location is never shared. Why: a profile is personal. Keeping it to real, verified people nearby stops bots, scrapers and strangers far away from collecting faces and details, and makes everyone you see accountable."),
+ ("Do you see my ID?", "No. Your phone reads the chip and proves, with zero-knowledge cryptography, that you're a real, unique adult. The ID data never leaves the phone, and the registry can't link your document to your profile. Why: a database of IDs linked to dating profiles would be a target for hackers, blackmailers and governments. The safest data is data nobody collects, so Love proves only what it needs: real, adult and one profile per person."),
+ ("What if I lose my phone?", "Install Love on the new phone and pick how to restore: approve it from another linked device, sign in with your passkey backup, or scan your printed recovery card. It takes a minute or two, and your matches and chats come back. As a last resort you can verify again with your ID and start fresh."),
+ ("Where is Love available?", "Area by area, wherever about 500 verified people want it. The <a href=\"map.html\">map</a> shows where Love dating pools are open and where they are forming, and you can help start one where you live."),
+ ("Is my data sold or used for ads?", "Absolutely not. Now or never. There is no company holding your data, so there is nothing to sell, and no ads to show it to. Your profile, matches and messages live on your devices and are end-to-end encrypted. The licence and the design make it impossible to change later: there is no central database to monetise, even if someone wanted to."),
  ("Can I use it on my computer?", "Yes. The web and desktop apps link to your verified phone with a QR code and work as one of your devices."),
- ("Who builds it?", "Volunteers and a small foundation. The spec is public domain and the code is open source, with reproducible, signed releases you can check."),
+ ("Who builds it?", "A community of volunteers. The spec is public domain and the code is open source, with reproducible, signed releases you can check."),
 ]
 DATA = [
  ("smartphone", "Link more devices", "Scan a code to add a laptop or tablet. Each device gets its own key; remove any of them from another."),
@@ -249,7 +249,7 @@ def index():
         '<div class="cols3">'
         f'<div><h3>{ic("heart")} What it is</h3><p>A dating and friendship app for verified adults, on your phone, computer and the web. You see a small daily deck of real people nearby, match when it\'s mutual, chat, video date and meet.</p></div>'
         f'<div><h3>{ic("sparkles")} What\'s different</h3><p>There is no company server. Your phone holds your identity and your data; homes and volunteers keep the network running, and they only ever handle sealed data they can\'t read.</p></div>'
-        f'<div><h3>{ic("landmark")} Who runs it</h3><p>Volunteers and a small Dutch foundation with a charter that bans engagement tricks. The protocol is public domain and the code is open source, so anyone can check it.</p></div></div>'))
+        f'<div><h3>{ic("landmark")} Who runs it</h3><p>A community of volunteers, with a charter that bans engagement tricks. The protocol is public domain and the code is open source, so anyone can check it.</p></div></div>'))
 
     steps = "".join(f'<li><b class="n">{k+1}</b><div><b>{t}.</b> {d}</div></li>' for k, (_, t, d) in enumerate(HOW))
     notes = "".join(f'<li><div><b>{t}.</b> {d}</div></li>' for t, d in CARD_NOTES)
@@ -262,11 +262,11 @@ def index():
         "Safety that works without watching you.",
         "Every protection runs on your phone. Nothing reads your chats on a server, because there is no server. Only verified adults can publish a card, like or chat, so bots and fake profiles have a hard time getting in.",
         textcards([
-        ("shield-alert", "Scam copilot", "Spots money stories and pressure, on your device, and explains why in plain words."),
+        ("shield-alert", "Anti-scam coach", "Spots money stories and pressure in your chats, on your device, and explains in plain words why it looks like a scam."),
         ("eye-off", "Nudity shield", "Unexpected explicit images arrive blurred. Tap to see, or block and report."),
-        ("map-pin", "Share my date", "Send where and when to a friend, with a check-in timer. Love never sees the plan."),
+        ("map-pin", "Share my date", "A safety net for first dates: send where, when and with whom to a trusted friend. Miss your check-in and they get an alert. Love never sees the plan."),
         ("flag", "Signed reports", "Messages carry their sender's signature, so moderators know they weren't edited."),
-        ("users", "Moderation you choose", "Pick the community labelers you trust. Every label has a reason, an expiry and an appeal."),
+        ("users", "Moderation you choose", "A labeler is a moderation team, such as a community group, a safety charity or volunteers, that flags fake or abusive cards. You pick which ones you trust. Every label has a reason, an expiry and an appeal."),
         ("lock", "App lock and panic wipe", "Face ID, a disguised icon, notifications without content, and a wipe you can trigger in one move.")])))
 
     nums = "".join(f'<div class="c"><div class="big">{n}</div><h3>{t}</h3><p>{d}</p></div>' for n, t, d in [
@@ -312,20 +312,20 @@ def index():
         "Start a pilot in your area.",
         "Love doesn't launch countries. It opens one area at a time, when enough people there want it. The rules are loose on purpose, and every phone checks them by itself: no server decides.",
         f'<div class="cards" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">{reqs}</div><h3 style="margin:34px 0 4px">How an area opens</h3><ul class="notes">{steps}</ul>'
-        f'<p class="soft" style="margin-top:20px">Groningen is the first pilot: compact, a quarter of its residents studying, and strong clubs, choirs and communities. Any town or region can be next.</p>'
+        f'<p class="soft" style="margin-top:20px">Any town or region can be next. See the <a href="map.html">map</a> for areas that are open or forming.</p>'
         f'<div class="buttons" style="margin-top:20px"><a class="b primary" href="manual.html">{ic("book-open", 17)}Read the User’s Guide</a><a class="b" href="#hood">{ic("server", 17)}Run a home node</a></div>'))
 
     faq = "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
     out.append(win("faq", "circle-help", "Questions", ["FAQ", "Help"],
         "Questions people ask.",
-        "Short answers. The User's Guide and the tech specs have the long ones.",
+        "Short answers. The User's Guide and the tech specs have the long ones. Still wondering? Write to <a href=\"mailto:info@selfsovereigndating.com\">info@selfsovereigndating.com</a>.",
         f'<div class="faq">{faq}</div>'))
 
     out.append(FOOTER)
     (ROOT / "index.html").write_text("\n".join(out))
 
 FOOTER = f'''<footer><div class="wrap"><div><b>Love</b> · {DOMAIN}<br>A self-sovereign, peer-to-peer dating protocol and app.</div>
-<div><a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a> · <a href="specs.html">Tech specs</a> · <a href="queer.html">LGBTQ+ at Love</a><br>Mockups shown are design previews; details may change before release.<br>Icons: Lucide (ISC).</div></div></footer>{SCRIPT}'''
+<div><a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a> · <a href="specs.html">Tech specs</a> · <a href="map.html">Map</a> · <a href="queer.html">LGBTQ+ at Love</a><br><a href="mailto:info@selfsovereigndating.com">info@selfsovereigndating.com</a><br>Mockups shown are design previews; details may change before release.<br>Icons: Lucide (ISC).</div></div></footer>{SCRIPT}'''
 
 
 # screens in the User's Guide LGBTQ+ chapter, plus their web counterparts
@@ -491,7 +491,7 @@ CHAPTERS = [
    ("Focus and notifications", "<p>You can have up to seven conversations open. When you're at seven, close one to see a new match. Notifications can hide names and text on your lock screen.</p>",
     ["gm-07-focus-full", "gm-42-notifications", "gm-35-lockscreen-hidden"], "Turn on <b>Hide names and text</b> in Settings if others see your phone.")]),
  (4, "Staying safe", "Warnings, sharing your date, blocking and reporting.", [
-   ("Warnings that explain themselves", "<p>The scam copilot reads incoming messages on your phone and warns you about money stories and pressure, saying why. Explicit images from people arrive blurred.</p>",
+   ("Warnings that explain themselves", "<p>The anti-scam coach reads incoming messages on your phone and warns you about money stories and pressure, saying why. Explicit images from people arrive blurred.</p>",
     ["gm-10-scam-why", "gm-11-nudity-shield"], None),
    ("Before and after a date", "<p><b>Share my date</b> sends where and when to a friend, straight from your phone, with an optional check-in timer. After the date, Love asks privately whether you met and felt safe.</p>",
     ["gm-12-share-date", "gm-14-post-date"], "Meet somewhere public the first time, and tell a friend."),
@@ -546,7 +546,7 @@ def manual():
     page('''<div class="kicker">About this book</div><h2>Keep this guide near your phone</h2>
 <p>This guide is for anyone opening Love for the first time. Eight short chapters follow the order you'll meet things: verifying, your deck, matches and chats, staying safe, your data, how Love works under the hood, and LGBTQ+ safety. Chapter 8 is for the curious: how Love is built, with sources.</p>
 <p>Read straight through, or click a coloured chapter tab on the page edge to jump.</p>
-<h3>Edition notice</h3><p>First Edition, December 2026, for pilot areas on iPhone, Android and the web. The first pilot is Groningen; any area can be next. Every screenshot uses made-up people, places and messages. Love is pre-release, so a few labels may change.</p>
+<h3>Edition notice</h3><p>First Edition, December 2026, for pilot areas on iPhone, Android and the web. Any area can open once enough people there want it. Every screenshot uses made-up people, places and messages. Love is pre-release, so a few labels may change.</p>
 <h3>Light, dark and night</h3><p>Use the bar at the top right to switch looks. Every screenshot in this book follows.</p>''')
 
     toc_at = len(pages)
@@ -800,7 +800,7 @@ SPECS = [
  ]),
  ("Safety and moderation", [
   ("Who can act", None, "<p>Only verified, unique adults can publish a card, unlock media, like or chat. Visitors can look around, blurred, and never be seen.</p>"),
-  ("On-device protection", None, "<p>Scam copilot, nudity shield, app lock, disguised icon, content-free notifications and panic wipe.</p>"),
+  ("On-device protection", None, "<p>Anti-scam coach, nudity shield, app lock, disguised icon, content-free notifications and panic wipe.</p>"),
   ("Reports", None, "<p>Verifiable: signed messages chosen by the reporter, seen only by the moderators they trust.</p>"),
   ("Labelers", None, "<p>Pluggable and plural, AT Protocol-style. Every label has a reason, an expiry and an appeal path.</p>"),
  ]),
@@ -840,6 +840,17 @@ def specs():
     out.append(FOOTER)
     (ROOT / "specs.html").write_text("\n".join(out))
 
+# ------------------------------------------------------------------ map.html (placeholder)
+def mapp():
+    out = [head("Love: where it's open", "Map of areas where Love dating pools are open or forming."),
+           bar([("index.html", "house", "Home", ""), ("index.html#pilot", "map-pin", "Start a pilot", ""), ("manual.html", "book-open", "User's Guide", "")])]
+    out.append(f'''<main class="mapfull"><div class="mapcard"><a class="brand" href="index.html">{ic("heart", 26)}Love</a>
+<h1>Where Love is open</h1><p>This map will show every Love dating pool: areas that are open, and areas still gathering people. Each phone checks an area's status itself; the map only draws what the network already says.</p>
+<ul class="legend"><li><i class="open"></i>Open</li><li><i class="forming"></i>Forming</li></ul>
+<p class="soft">Map coming soon. Want Love near you? <a href="index.html#pilot">Start a pilot in your area</a>.</p></div></main>''')
+    out.append(SCRIPT)
+    (ROOT / "map.html").write_text("\n".join(out))
+
 # ------------------------------------------------------------------ images + assets
 def images():
     for theme, d in THEMES.items():
@@ -858,7 +869,7 @@ def images():
 if __name__ == "__main__":
     (ROOT / "style.css").write_text((ROOT / "src/style.css").read_text())
     (ROOT / "site.js").write_text((ROOT / "src/site.js").read_text())
-    index(); manual(); queer(); specs()
+    index(); manual(); queer(); specs(); mapp()
     if "--no-images" not in sys.argv:
         images()
     print("site built:", ROOT)
