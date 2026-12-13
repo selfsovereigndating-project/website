@@ -240,7 +240,7 @@ def index():
 <h1>Dating without a company in the middle.</h1>
 <p class="lead">Real, verified people near you. Your phone holds your identity, your matches and your messages. No ads, no paid boosts, no server that owns your love life. We hope you leave together.</p>
 <div class="buttons"><a class="b primary" href="#pilot">{ic("map-pin", 17)}Start a pilot in your area</a><a class="b" href="#how">{ic("list", 17)}How it works</a><a class="b" href="specs.html">{ic("cpu", 17)}Tech specs</a></div>
-<p class="fine">Free and open source. Run by a foundation. Nobody, including us, sees your ID.</p>
+<p class="fine">Free and open source. Run by a community of volunteers. Nobody, including us, sees your ID.</p>
 <div class="hero-shot">{img("w01-web-deck", lazy=False)}</div></div></header>''')
 
     out.append(win("about", "info", "In one minute", ["About", "Why", "Go"],
@@ -819,7 +819,7 @@ SPECS = [
  ("Licence and governance", [
   ("Specification", "CC0", "<p>Public domain. Each layer is a numbered Love Proposal (LP) with test vectors.</p>"),
   ("Code", "0BSD", "<p>Permissive, no conditions. Anyone can build compatible apps; a nightly interop matrix checks them.</p>"),
-  ("Steward", None, "<p>A small Dutch foundation (stichting) with a charter that bans engagement tricks. It holds no user data and publishes a transparency report.</p>"),
+  ("Steward", None, "<p>A community of volunteers, bound by a charter that bans engagement tricks. No one holds user data, and a transparency report is published.</p>"),
   ("Funding", None, "<p>Grants, donations and optional “it worked” tips. No ads, no subscriptions, no selling data.</p>"),
  ]),
 ]
