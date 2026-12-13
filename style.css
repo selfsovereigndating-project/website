@@ -221,3 +221,10 @@ html[data-theme="night"] .page .kicker[style*="#732982"]{color:#e0aef0 !importan
 .chips .rchip{border-color:transparent;color:#fff;font-weight:600;text-shadow:0 1px 1px rgba(0,0,0,.35);
   background:linear-gradient(90deg,#e40303,#ff8c00 18%,#ffed00 34%,#008026 52%,#24408e 70%,#732982 88%)}
 .chips .rchip[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink);background:linear-gradient(90deg,#e40303,#ff8c00 18%,#ffed00 34%,#008026 52%,#24408e 70%,#732982 88%);color:#fff}
+.page sup.cite{font-size:.72em;line-height:0}
+.page sup.cite a{text-decoration:none;color:var(--tab)}
+.page ol.refs{font-size:12.5px;line-height:1.45;padding-left:22px}
+.page ol.refs li{margin-bottom:7px}
+.page ol.refs a{word-break:break-word}
+.page .edge[href="#ch8"]{background:#0d9488}
+.c h3 svg{flex:none}

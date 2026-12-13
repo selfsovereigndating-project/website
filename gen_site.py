@@ -180,8 +180,8 @@ def index():
                 "Love is a self-sovereign, peer-to-peer dating app. Verified real people, no ads, no paid boosts, no company server."),
            bar([("#top", "house", "Top", ""), ("#app", "layers", "The app", "1"), ("#phone", "smartphone", "Phone and web", "2"),
                 ("#safety", "shield-check", "Safety", "3"), ("#honest", "heart-handshake", "Honest by design", "4"),
-                ("#hood", "network", "No middle", "5"), ("#data", "key-round", "Your data", "6"),
-                ("#screens", "layout-grid", "Every screen", f"{len(S)}"), ("#pilot", "map-pin", "Start a pilot", "7"), ("queer.html", "heart-handshake", "LGBTQ+", ""), ("manual.html", "book-open", "User's Guide", "")])]
+                ("#hood", "network", "No middle", "5"), ("#new", "sparkles", "What's new", "6"), ("#data", "key-round", "Your data", "7"),
+                ("#screens", "layout-grid", "Every screen", f"{len(S)}"), ("#pilot", "map-pin", "Start a pilot", "8"), ("queer.html", "heart-handshake", "LGBTQ+", ""), ("manual.html", "book-open", "User's Guide", "")])]
     out.append(f'''<header class="hero" id="top"><div class="wrap">
 <a class="brand" href="#top">{ic("heart", 30)}Love</a>
 <div class="pill"><b>PILOT</b>Opens area by area, wherever enough people want it. iPhone, Android and web.<a class="rainbow" href="queer.html">LGBTQ+ at Love</a></div>
@@ -250,6 +250,14 @@ def index():
         f'<div class="c"><h3>{ic("server")}Help the network</h3><p>Plugged in and on Wi-Fi? Relay for others, with caps you set.</p></div>'
         f'<div class="c"><h3>{ic("shield-check")}Is this the real Love?</h3><p>Reproducible builds, signed by maintainers. The app checks itself.</p></div></div></div></div>'))
 
+    # 5b what's new: the combination
+    eli = "".join(f'<div class="c"><h3>{ic(a)}{b}</h3><p>{c}</p></div>' for a, b, c in INNOV_ELI5)
+    out.append(win("new", "sparkles", "What's new", ["Explain", "Like I'm five", "Go"],
+        "Old, trusted parts. A combination nobody has built.",
+        "Every building block in Love is already used somewhere else, by governments, browsers, messengers or researchers. Putting them together for dating, with no company in the middle, is the new part. Here it is, explained simply.",
+        f'<div class="cards" style="margin-top:0">{eli}</div>'
+        f'<div class="buttons" style="margin-top:26px"><a class="b primary" href="manual.html#ch8">{ic("library", 17)}Read the in-depth chapter, with sources</a></div>'))
+
     # 6 your data
     dat = "".join(fig(i) for i in ["gm-17-link-device", "gm-18-backup", "gm-19-recovery", "gm-20-export", "gm-21-delete", "gm-06b-card-preview-discreet"])
     out.append(win("data", "key-round", "Your data", ["Identity", "Backup", "Go"],
@@ -300,8 +308,126 @@ PILOT_STEPS = [
 
 def gap(px): return f'<div style="height:{px}px"></div>'
 
+# ------------------------------------------------------------------ what's new: the combination
+# ELI5 cards on index.html (#new) and Chapter 8 of the User's Guide (in depth, with references).
+INNOV_ELI5 = [
+ ("fingerprint", "Prove you're a grown-up without showing your ID",
+  "Your passport has a tiny chip that the government signed. Your phone does a clever bit of maths that says “this chip is real and its owner is over 18”, and shows nothing else. It's like proving you know a password without saying it."),
+ ("drama", "Verified, but nobody can trace which profile is yours",
+  "You put an anonymous ticket in a big jar with everyone else's. Your profile only proves “my ticket is somewhere in the jar”. Even the country that made your passport can't tell which profile is yours."),
+ ("ticket", "Photos cost a ticket, and you get a few a day",
+  "Every real person gets a small number of tickets each day to open other people's photos. Use too many and the maths gives you away. So a robot can't copy everyone's pictures, and you never pay with money."),
+ ("hexagon", "Nobody can find your front door",
+  "The map is cut into big hexagons, about 6 km across. People see “less than 10 km”, never your exact spot. Measuring from three places, which is how stalkers find people on other apps, doesn't work."),
+ ("house-wifi", "Your phone holds the keys, your home keeps the lights on",
+  "Your phone sleeps a lot, so an old laptop at home, or a friendly neighbour's computer, holds your sealed mail until you wake up. They hold locked boxes they can't open."),
+ ("message-square-lock", "Chats only the two of you can read, on all your devices",
+  "Messages are locked with keys that only your devices and your match's devices have. It uses MLS, the same internet standard big messaging apps are moving to. Calls go straight from phone to phone."),
+ ("sliders-horizontal", "The algorithm lives on your phone, and wants you to leave",
+  "Who you see is worked out on your own phone, and it tells you why. Nobody earns money when you stay single, so the goal is simple: meet someone good, then delete the app together."),
+ ("landmark", "No company, but someone you can hold to account",
+  "A small Dutch foundation signs releases and has rules it can't break: no ads, no selling data, no paid boosts. Anyone can rebuild the app and check it's the real one."),
+]
+
+REFS = {
+ "icao9303": 'International Civil Aviation Organization (2021). <i>Doc 9303: Machine Readable Travel Documents</i>, 8th ed. <a href="https://www.icao.int/publications/doc-series/doc-9303">icao.int</a>',
+ "eu2019": 'European Parliament and Council (2019). <i>Regulation (EU) 2019/1157 on strengthening the security of identity cards</i>. <a href="https://eur-lex.europa.eu/eli/reg/2019/1157/oj">eur-lex.europa.eu</a>',
+ "bsi03110": 'Bundesamt für Sicherheit in der Informationstechnik. <i>TR-03110: Advanced Security Mechanisms for Machine Readable Travel Documents and eIDAS Token</i>. <a href="https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr03110/tr-03110.html">bsi.bund.de</a>',
+ "gmr89": 'Goldwasser, S., Micali, S. &amp; Rackoff, C. (1989). The knowledge complexity of interactive proof systems. <i>SIAM Journal on Computing</i>, 18(1), 186–208. <a href="https://doi.org/10.1137/0218012">doi:10.1137/0218012</a>',
+ "groth16": 'Groth, J. (2016). On the size of pairing-based non-interactive arguments. <i>EUROCRYPT 2016</i>, LNCS 9666. <a href="https://eprint.iacr.org/2016/260">eprint.iacr.org/2016/260</a>',
+ "zkpassport": 'zkPassport and Self Protocol: open-source zero-knowledge proofs over ICAO passport chips. <a href="https://zkpassport.id">zkpassport.id</a>, <a href="https://self.xyz">self.xyz</a>',
+ "douceur": 'Douceur, J. R. (2002). The Sybil attack. <i>Peer-to-Peer Systems (IPTPS 2002)</i>, LNCS 2429, 251–260. <a href="https://doi.org/10.1007/3-540-45748-8_24">doi:10.1007/3-540-45748-8_24</a>',
+ "pop": 'Borge, M., Kokoris-Kogias, E., Jovanovic, P., Gasser, L., Gailly, N. &amp; Ford, B. (2017). Proof-of-personhood: redemocratizing permissionless cryptocurrencies. <i>IEEE EuroS&amp;P Workshops</i>, 23–26. <a href="https://doi.org/10.1109/EuroSPW.2017.46">doi:10.1109/EuroSPW.2017.46</a>',
+ "chaum85": 'Chaum, D. (1985). Security without identification: transaction systems to make big brother obsolete. <i>Communications of the ACM</i>, 28(10), 1030–1044. <a href="https://doi.org/10.1145/4372.4373">doi:10.1145/4372.4373</a>',
+ "cl01": 'Camenisch, J. &amp; Lysyanskaya, A. (2001). An efficient system for non-transferable anonymous credentials with optional anonymity revocation. <i>EUROCRYPT 2001</i>, LNCS 2045. <a href="https://eprint.iacr.org/2001/019">eprint.iacr.org/2001/019</a>',
+ "semaphore": 'Privacy &amp; Scaling Explorations (Ethereum Foundation). <i>Semaphore: anonymous group membership with zero-knowledge proofs</i>. <a href="https://semaphore.pse.dev">semaphore.pse.dev</a>',
+ "shamir": 'Shamir, A. (1979). How to share a secret. <i>Communications of the ACM</i>, 22(11), 612–613. <a href="https://doi.org/10.1145/359168.359176">doi:10.1145/359168.359176</a>',
+ "rln": 'Rate-Limiting Nullifier (RLN) documentation and specification. <a href="https://rate-limiting-nullifier.github.io/rln-docs/">rate-limiting-nullifier.github.io</a>',
+ "wakurln": 'Taheri-Boshrooyeh, S., Thorén, O., Whitehat, B., Koh, W. J., Kilic, O. &amp; Gurkan, K. (2022). WAKU-RLN-RELAY: privacy-preserving peer-to-peer economic spam protection. <i>IEEE ICDCS Workshops</i>. <a href="https://arxiv.org/abs/2207.00117">arXiv:2207.00117</a>',
+ "hoang": 'Hoang, N. P., Asano, Y. &amp; Yoshikawa, M. (2016). Your neighbors are my spies: location and other privacy concerns in GLBT-focused location-based dating applications. <a href="https://arxiv.org/abs/1604.08235">arXiv:1604.08235</a>',
+ "h3": 'H3: a hexagonal hierarchical geospatial indexing system (originally Uber Technologies). <a href="https://h3geo.org">h3geo.org</a>',
+ "skype": 'Baset, S. A. &amp; Schulzrinne, H. (2006). An analysis of the Skype peer-to-peer Internet telephony protocol. <i>IEEE INFOCOM 2006</i>. <a href="https://arxiv.org/abs/cs/0412017">arXiv:cs/0412017</a>',
+ "quic": 'Iyengar, J. &amp; Thomson, M. (eds.) (2021). <i>RFC 9000: QUIC, a UDP-based multiplexed and secure transport</i>. IETF. <a href="https://www.rfc-editor.org/rfc/rfc9000">rfc-editor.org/rfc/rfc9000</a>',
+ "ice": 'Keränen, A., Holmberg, C. &amp; Rosenberg, J. (2018). <i>RFC 8445: Interactive Connectivity Establishment (ICE)</i>. IETF. <a href="https://www.rfc-editor.org/rfc/rfc8445">rfc-editor.org/rfc/rfc8445</a>',
+ "libp2p": 'libp2p: a modular peer-to-peer networking stack, incl. Circuit Relay v2 and DCUtR hole punching. <a href="https://libp2p.io">libp2p.io</a>; specifications: <a href="https://github.com/libp2p/specs/blob/master/relay/circuit-v2.md">Circuit Relay v2</a>, <a href="https://github.com/libp2p/specs/blob/master/relay/DCUtR.md">DCUtR</a>',
+ "holepunch": 'Seemann, M., Inden, M. &amp; Vyzovitis, D. (2022). Decentralized hole punching. <i>IEEE ICDCS Workshops</i>. <a href="https://doi.org/10.1109/ICDCSW56584.2022.00027">doi:10.1109/ICDCSW56584.2022.00027</a>',
+ "iroh": 'n0 computer. <i>iroh: peer-to-peer QUIC connections that dial keys, not IPs</i>. <a href="https://iroh.computer">iroh.computer</a>',
+ "unifiedpush": 'UnifiedPush: an open, decentralized push notification standard for Android and Linux. <a href="https://unifiedpush.org">unifiedpush.org</a>',
+ "keri": 'Smith, S. M. (2019). Key Event Receipt Infrastructure (KERI). <a href="https://arxiv.org/abs/1907.02143">arXiv:1907.02143</a>; Trust over IP Foundation, <i>KERI specification</i>. <a href="https://trustoverip.github.io/kswg-keri-specification/">trustoverip.github.io</a>',
+ "mls": 'Barnes, R., Beurdouche, B., Robert, R., Millican, J., Omara, E. &amp; Cohn-Gordon, K. (2023). <i>RFC 9420: The Messaging Layer Security (MLS) Protocol</i>. IETF. <a href="https://www.rfc-editor.org/rfc/rfc9420">rfc-editor.org/rfc/rfc9420</a>',
+ "mlsarch": 'Beurdouche, B., Rescorla, E., Omara, E., Inguva, S. &amp; Duric, A. (2025). <i>RFC 9750: The Messaging Layer Security (MLS) Architecture</i>. IETF. <a href="https://www.rfc-editor.org/rfc/rfc9750">rfc-editor.org/rfc/rfc9750</a>',
+ "mlkem": 'National Institute of Standards and Technology (2024). <i>FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard</i>. <a href="https://doi.org/10.6028/NIST.FIPS.203">doi:10.6028/NIST.FIPS.203</a>',
+ "webrtc": 'Alvestrand, H. (2021). <i>RFC 8825: Overview: Real-Time Protocols for Browser-Based Applications</i> (WebRTC). IETF. <a href="https://www.rfc-editor.org/rfc/rfc8825">rfc-editor.org/rfc/rfc8825</a>',
+ "cbor": 'IETF. <i>RFC 8949: CBOR</i>; <i>RFC 9052: COSE</i>; <i>RFC 8610: CDDL</i>. <a href="https://www.rfc-editor.org/rfc/rfc8949">RFC 8949</a>, <a href="https://www.rfc-editor.org/rfc/rfc9052">RFC 9052</a>, <a href="https://www.rfc-editor.org/rfc/rfc8610">RFC 8610</a>',
+ "joel17": 'Joel, S., Eastwick, P. W. &amp; Finkel, E. J. (2017). Is romantic desire predictable? Machine learning applied to initial romantic attraction. <i>Psychological Science</i>, 28(10), 1478–1489. <a href="https://doi.org/10.1177/0956797617714580">doi:10.1177/0956797617714580</a>',
+ "joel20": 'Joel, S., Eastwick, P. W., Allison, C. J., et al. (2020). Machine learning uncovers the most robust self-report predictors of relationship quality across 43 longitudinal couples studies. <i>PNAS</i>, 117(32), 19061–19071. <a href="https://doi.org/10.1073/pnas.1917036117">doi:10.1073/pnas.1917036117</a>',
+ "finkel12": 'Finkel, E. J., Eastwick, P. W., Karney, B. R., Reis, H. T. &amp; Sprecher, S. (2012). Online dating: a critical analysis from the perspective of psychological science. <i>Psychological Science in the Public Interest</i>, 13(1), 3–66. <a href="https://doi.org/10.1177/1529100612436522">doi:10.1177/1529100612436522</a>',
+ "atproto": 'Kleppmann, M., et al. (2024). Bluesky and the AT Protocol: usable decentralized social media. <a href="https://arxiv.org/abs/2402.03239">arXiv:2402.03239</a>; labelers: <a href="https://atproto.com">atproto.com</a>',
+ "repro": 'Lamb, C. &amp; Zacchiroli, S. (2022). Reproducible builds: increasing the integrity of software supply chains. <i>IEEE Software</i>, 39(2). <a href="https://arxiv.org/abs/2104.06020">arXiv:2104.06020</a>; <a href="https://reproducible-builds.org">reproducible-builds.org</a>',
+ "stichting": 'Burgerlijk Wetboek Boek 2, Titel 6 (Stichtingen). Dutch Civil Code. <a href="https://wetten.overheid.nl/BWBR0003045">wetten.overheid.nl</a>',
+ "cc0": 'Creative Commons. <i>CC0 1.0 Universal Public Domain Dedication</i>. <a href="https://creativecommons.org/publicdomain/zero/1.0/">creativecommons.org</a>; Open Source Initiative, <i>Zero-Clause BSD</i>. <a href="https://opensource.org/license/0bsd">opensource.org</a>',
+ "apple": 'Apple Inc. <i>App Review Guidelines</i>, §1.2 (user-generated content) and §4.3 (spam, saturated categories). <a href="https://developer.apple.com/app-store/review/guidelines/">developer.apple.com</a>',
+}
+
+# Chapter 8 pages: (title, body with [[ref]] markers, "why it's safe" line)
+INNOV_BOOK = [
+ ("A real adult, proved from your ID chip",
+  "<p><b>The problem.</b> A dating network without a company needs another way to keep out bots and fake accounts, the <i>Sybil attack</i> [[douceur]]. Asking for a selfie or an ID scan means someone stores it. Love wants a guarantee that every card belongs to a real, unique adult, without anyone seeing who.</p>"
+  "<p><b>How it works.</b> Every modern passport, and every EU identity card issued since August 2021, carries a contactless chip whose data the issuing state has signed [[icao9303]] [[eu2019]] [[bsi03110]]. Your phone reads the chip over NFC and checks the signature against the state's public certificate. Then it builds a <i>zero-knowledge proof</i> [[gmr89]], a short piece of maths that convinces anyone that “this signed chip exists, its holder is over 18, and here is a one-way fingerprint of the document”, while revealing nothing else. Love uses succinct proof systems of the Groth16 / PLONK family [[groth16]], following open projects that already do this with passports [[zkpassport]].</p>"
+  "<p><b>What nobody learns.</b> Your name, number, nationality, photo and exact birthday never leave the phone. The only output is a yes, plus a document fingerprint that stops the same passport from registering twice. This is a form of <i>proof of personhood</i> [[pop]] without a verification company.</p>",
+  "Proven parts: ICAO chip signatures (two decades, billions of documents) and audited proof systems. Young part: passport ZK circuits, in production only since about 2024. Love uses the most audited open library and gets its circuits audited again."),
+ ("Verified, but unlinkable",
+  "<p><b>The problem.</b> A naive design would store “document fingerprint → profile”. Then the state that issued the passport, which knows every fingerprint, could work out who is behind any profile. For a gay man in a hostile country, that is dangerous.</p>"
+  "<p><b>How it works.</b> Love splits verification in two, an idea that goes back to David Chaum's call for <i>security without identification</i> [[chaum85]] and to anonymous credentials [[cl01]].</p>"
+  "<p>Step one: the passport proof registers a <i>commitment</i>, a sealed random secret, in a public registry. The registry stores only “this document fingerprint has registered one commitment”.</p>"
+  "<p>Step two: your profile proves, again in zero knowledge, “I know the secret behind <i>one of</i> the commitments in the registry”, and shows a separate per-profile fingerprint (a <i>nullifier</i>) that prevents a second profile. This is exactly the group-membership construction of Semaphore [[semaphore]], used in production since 2019.</p>"
+  "<p><b>The result.</b> The state can learn that one of its citizens registered, never which profile is theirs. The registry cannot link the two either. The honest cost: a ban follows a person for at least 90 days instead of forever.</p>",
+  "Built only from Semaphore-style membership proofs and nullifiers, not from new cryptography. The way the two steps are wired together is Love-specific and will be independently audited before launch."),
+ ("Locked photos, anonymous tickets",
+  "<p><b>The problem.</b> An open directory of dating profiles invites scraping: download every photo of every woman within 10 km. Rate limits normally need a server that knows who you are.</p>"
+  "<p><b>How it works.</b> Love uses the <i>Rate-Limiting Nullifier</i> (RLN) [[rln]]. Each verified person can create a limited number of anonymous tickets per day (40 profile unlocks, 12 likes). A ticket proves “a registered human sent this, within their budget” without saying which human. Inside each ticket is one point on a secret line, using Shamir's secret sharing [[shamir]]: one point reveals nothing, but two points over budget in the same period reveal the line, and so the spender's key. Abuse unmasks itself; honest use stays anonymous. RLN is used for peer-to-peer spam protection in Waku [[wakurln]].</p>"
+  "<p><b>Where you are.</b> Researchers showed that location-based dating apps leak positions by <i>trilateration</i>: ask the distance from three fake places and intersect the circles [[hoang]]. Love never handles exact points. The map is cut into hexagons of about 36 km² [[h3]], and distances are shown in buckets. Trilateration has nothing to work with.</p>",
+  "Proven parts: Shamir sharing (1979), hexagonal indexing (H3, widely used). Young part: RLN, in production in Waku but not yet on millions of phones. Fallback if proving is too slow on old phones: budgets checked by anchors, which see tickets but never identities."),
+ ("Keys on your phone, availability at home",
+  "<p><b>The problem.</b> Skype's original peer-to-peer design was brilliant on desktops [[skype]], but phones sleep, sit behind carrier NAT and can't accept connections. Skype eventually moved its supernodes into data centres. Most peer-to-peer social apps fail here.</p>"
+  "<p><b>How it works.</b> Love separates <i>who you are</i> from <i>when you're reachable</i>. Your identity is a set of keys on your devices, with pre-rotated next keys so a stolen key can be replaced, an idea from KERI [[keri]]. Being reachable is delegated: to your own optional home node (laptop, NAS, Raspberry Pi), or to <i>anchors</i>, volunteer nodes that store and relay only encrypted data they cannot read.</p>"
+  "<p>To connect, every pair of devices climbs a ladder: same Wi-Fi, then direct IPv6, then hole punching, then a relay. The same idea is behind ICE in every video call [[ice]], here over QUIC [[quic]] with libp2p's relay and DCUtR hole punching [[libp2p]] [[holepunch]]; iroh [[iroh]] is the alternative under evaluation. To wake a sleeping phone, a stateless gateway sends a push with no content at all; Android can use UnifiedPush [[unifiedpush]].</p>",
+  "Proven parts: QUIC, ICE-style traversal and libp2p run in production at very large scale. Custom part: how anchors get promoted and swapped. The plan's fallback is plainer than KERI if pre-rotation proves too complex: a signed chain of device certificates."),
+ ("Private conversations, on every device",
+  "<p><b>How it works.</b> Every chat is an encrypted group, even with two people, because each person may have several devices. Love uses <i>Messaging Layer Security</i> (MLS), the IETF standard for end-to-end encrypted group messaging [[mls]] [[mlsarch]]. MLS gives forward secrecy (old messages stay safe if a key leaks later), healing after compromise, and efficient adding and removing of devices.</p>"
+  "<p><b>Reports that can be trusted.</b> Every MLS message is signed by its sender's device. When you report someone, you choose the messages; a moderator can check that they were really sent and not edited, without Love ever reading chats on a server.</p>"
+  "<p><b>Future-proofing.</b> A post-quantum hybrid, combining classic elliptic curves with NIST's ML-KEM [[mlkem]], protects today's messages against tomorrow's quantum computers. Love ships the classic, widely deployed MLS ciphersuite first and adds the hybrid once it is standardised and tested.</p>"
+  "<p><b>Video dates.</b> Calls use WebRTC [[webrtc]], the same technology as browser video calls, straight between phones or relayed by an anchor when they can't connect. Everything on the wire is described in CBOR, COSE and CDDL [[cbor]], so other people can build compatible apps.</p>",
+  "Proven parts: MLS (RFC since 2023, being deployed by large messengers), WebRTC (every major browser). Young part: post-quantum MLS suites, which is why they come second."),
+ ("An algorithm that wants you to leave",
+  "<p><b>What science says.</b> Studies using machine learning found that whether two specific people will click cannot be predicted from their profiles beforehand [[joel17]]; across 43 studies of couples, what predicts a good relationship is mostly how partners experience it together, not traits on a form [[joel20]]. A major review of online dating reached a similar conclusion about “matching algorithms” [[finkel12]].</p>"
+  "<p><b>What Love does instead.</b> No “97 % match”. Ranking runs on your own phone, in the open, and explains every card. It favours what does help: clear intent, real dealbreakers, short films that show voice and warmth, and a quick video date. It learns only from your own private feedback after calls and dates.</p>"
+  "<p><b>Moderation you choose.</b> Instead of one Trust &amp; Safety team, you subscribe to labelers you trust, an approach pioneered by Bluesky's AT Protocol [[atproto]].</p>"
+  "<p><b>The incentive.</b> Because no company earns from your attention, the north star can be relationships both people confirm, and the happy exits that follow. Limits (12 likes a day, 7 open chats) are protocol rules, not a paywall.</p>",
+  "Nothing new to break here: on-device ranking is ordinary software. The innovation is the incentive, written into the foundation's bylaws."),
+ ("No company, but accountable",
+  "<p><b>The problem.</b> Public domain does not mean nobody is responsible. Someone must sign releases, run push gateways, talk to app stores and warn about malicious copies.</p>"
+  "<p><b>How it works.</b> A small Dutch foundation, a <i>stichting</i> [[stichting]], has no owners and cannot pay out profits. Its bylaws carry the anti-engagement charter. The specification is CC0 and the code 0BSD [[cc0]], so anyone may fork it, and nobody can lock it up.</p>"
+  "<p><b>Is this the real Love?</b> Releases are <i>reproducible</i>: anyone can rebuild the app from the source code and get exactly the same file [[repro]]. Several maintainers must sign each release, and the app checks itself against those signatures.</p>"
+  "<p><b>App stores.</b> Apple lists dating among saturated categories and requires filtering, reporting and blocking for user content [[apple]]. Love brings all of that, and also ships outside the stores: F-Droid, direct download, EU alternative marketplaces and the web.</p>",
+  "Proven parts: the stichting form is decades old; reproducible builds are standard in Debian, Tor and Signal. Risk: funding a volunteer project for the long run, which is why grants are tied to milestones."),
+]
+
+INNOV_MATURITY = [
+ ("MLS (classic suites), QUIC, WebRTC, CBOR/COSE", "Standardised, in production at scale", "Use as is"),
+ ("ICAO chip signatures", "Two decades, billions of documents", "Use as is"),
+ ("libp2p relays and hole punching", "In production at large scale", "Use as is; iroh as alternative"),
+ ("Semaphore membership proofs", "In production since 2019, audited", "Use as is"),
+ ("ZK proofs over passports", "Young, about 2024 onward", "Most audited library, fresh audit"),
+ ("Two-step unlinkable binding", "Love-specific wiring of proven parts", "Independent audit before launch"),
+ ("RLN tickets", "In production in Waku, not yet mass-mobile", "Fallback: anchor-checked budgets"),
+ ("KERI pre-rotation", "Niche deployments", "Fallback: signed device chain"),
+ ("Post-quantum MLS", "Drafts", "Ships after classic MLS"),
+ ("Anchor promotion", "Custom protocol", "Simulation and staged rollout"),
+]
+
 # ------------------------------------------------------------------ manual.html
-COLORS = ["#e11d48", "#ea580c", "#ca8a04", "#16a34a", "#2563eb", "#7c3aed", "#732982"]
+COLORS = ["#e11d48", "#ea580c", "#ca8a04", "#16a34a", "#2563eb", "#7c3aed", "#732982", "#0d9488"]
 CHAPTERS = [
  (1, "First steps", "Install, verify, and set up your safety net.", [
    ("Welcome to Love", "<p>Love is a dating app with no company in the middle. Your phone holds your identity; your matches and messages go device to device. There are no ads and nothing to buy.</p><p>Love opens one area at a time, wherever enough people want it: about 500 verified people within 25 km, roughly in balance. If your area isn't open yet, you'll see an honest count, and you can help start a pilot by inviting people.</p>",
@@ -371,12 +497,12 @@ def manual():
     page(f'''<div class="ed">FIRST EDITION · DECEMBER 2026</div><h1>User's Guide to<span>Love</span></h1>
 <div class="sub">Your complete guide to dating without a company in the middle</div>
 <div class="stripes">{stripes}</div><div class="seal">Pilot<br>Edition<small>ANY AREA</small></div>
-<div class="blurb">Verifying, your deck, chats, staying safe, your data and LGBTQ+ safety, in seven chapters.</div>
+<div class="blurb">Verifying, your deck, chats, staying safe, your data, LGBTQ+ safety and how Love is built, in eight chapters.</div>
 <div class="inside"><b>INSIDE</b><br>• Two-minute verification<br>• Your daily deck and its limits<br>• Video dates and staying safe<br>• Backups, devices and home nodes</div>
 <div class="mark">Love<small>{DOMAIN}</small></div>''', "cover", folio=False)
 
     page('''<div class="kicker">About this book</div><h2>Keep this guide near your phone</h2>
-<p>This guide is for anyone opening Love for the first time. Seven short chapters follow the order you'll meet things: verifying, your deck, matches and chats, staying safe, your data, how Love works under the hood, and LGBTQ+ safety.</p>
+<p>This guide is for anyone opening Love for the first time. Eight short chapters follow the order you'll meet things: verifying, your deck, matches and chats, staying safe, your data, how Love works under the hood, and LGBTQ+ safety. Chapter 8 is for the curious: how Love is built, with sources.</p>
 <p>Read straight through, or click a coloured chapter tab on the page edge to jump.</p>
 <h3>Edition notice</h3><p>First Edition, December 2026, for pilot areas on iPhone, Android and the web. The first pilot is Groningen; any area can be next. Every screenshot uses made-up people, places and messages. Love is pre-release, so a few labels may change.</p>
 <h3>Light, dark and night</h3><p>Use the bar at the top right to switch looks. Every screenshot in this book follows.</p>''')
@@ -397,6 +523,34 @@ def manual():
             t = f'<div class="tip"><b>Tip.</b> {tip}</div>' if tip else ""
             page(f'<div class="kicker" style="color:{COLORS[k-1]}">{k} · {title}</div><h2>{st}</h2>{body}<div class="figs">{figs}</div>{t}', edge=(None, k))
 
+    # chapter 8: how Love is built (in depth, with references)
+    order = []
+    def cite(t):
+        def r(m):
+            k = m.group(1)
+            if k not in order: order.append(k)
+            return f'<sup class="cite"><a href="#ref-{k}">[{order.index(k) + 1}]</a></sup>'
+        return re.sub(r"\[\[(\w+)\]\]", r, t)
+    k8, c8 = 8, COLORS[7]
+    chapter_pages[k8] = n + 1
+    titles = "".join(f"<p>• {t}</p>" for t, *_ in INNOV_BOOK)
+    page(f'<div id="ch{k8}"></div><div class="kicker" style="color:{c8}">Chapter {k8}</div><h2 style="font-size:40px">How Love is built</h2>'
+         f'<p style="font-size:18px;opacity:.8">For the curious: what is new about Love, and why it is safe to rely on.</p>'
+         '<p>Love follows one rule for its parts: <b>boring in the core</b>. Every building block is a published standard, a peer-reviewed construction or software already running at scale. What is new is the <b>combination</b>: no dating app has put self-sovereign identity, anonymous proof of personhood, rate-limited photos, peer-to-peer delivery and an incentive to leave together into one product.</p>'
+         '<p>This chapter explains each piece in more depth, says how mature it is, and gives sources: standards bodies, institutions and scientific publications. Numbers in brackets point to the reference list at the end of the chapter.</p>'
+         + titles, edge=(None, k8))
+    for t, body, safe in INNOV_BOOK:
+        page(f'<div class="kicker" style="color:{c8}">{k8} · How Love is built</div><h2>{t}</h2>{cite(body)}'
+             f'<div class="tip"><b>How proven is it?</b> {safe}</div>', edge=(None, k8))
+    mrows = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in INNOV_MATURITY)
+    page(f'<div class="kicker" style="color:{c8}">{k8} · How Love is built</div><h2>Proven parts, honest gaps</h2>'
+         '<p>The combination is new; the parts should not be. Where a part is still young, Love has an audit or a plainer fallback ready.</p>'
+         f'<table><tr><th>Part</th><th>Maturity</th><th>Plan</th></tr>{mrows}</table>', edge=(None, k8))
+    refs = [f'<li id="ref-{k}">{REFS[k]}</li>' for k in order]
+    half = (len(refs) + 1) // 2
+    page(f'<div class="kicker" style="color:{c8}">{k8} · How Love is built</div><h2>References</h2><ol class="refs">{"".join(refs[:half])}</ol>', edge=(None, k8))
+    page(f'<div class="kicker" style="color:{c8}">{k8} · How Love is built</div><h2>References, continued</h2><ol class="refs" start="{half + 1}">{"".join(refs[half:])}</ol>', edge=(None, k8))
+
     rows = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in [
         ("Likes", "12 a day"), ("Profile unlocks", "40 a day"), ("Roses", "1 a week"), ("Open conversations", "7 at a time"),
         ("Area opens at", "About 500 verified people within 25 km, roughly balanced (2 : 1 at most)"), ("Area size", "About 36 km² hexagons"),
@@ -405,14 +559,14 @@ def manual():
          '<h3>If something feels wrong</h3><p>Block first, report second. In an emergency, call 112. For support after a crime in the Netherlands, Slachtofferhulp Nederland can help.</p>'
          f'<h3>More</h3><p>Every screen in light, dark and night: {DOMAIN}/#screens<br>LGBTQ+ safety in detail: <a href="queer.html">{DOMAIN}/queer.html</a><br>LGBTQ+ screens: <a href="index.html#screens-lgbtq">{DOMAIN}/#screens-lgbtq</a></p>')
 
-    toc = "".join(f'<div class="ch"><a href="#p{chapter_pages[k]}"><b style="color:{COLORS[k-1]}">{k}</b>{t}<span class="num">{chapter_pages[k]}</span></a><small>{s}</small></div>' for k, t, s, _ in CHAPTERS)
+    toc = "".join(f'<div class="ch"><a href="#p{chapter_pages[k]}"><b style="color:{COLORS[k-1]}">{k}</b>{t}<span class="num">{chapter_pages[k]}</span></a><small>{s}</small></div>' for k, t, s, _ in CHAPTERS + [(8, "How Love is built", "What is new, how proven each part is, and sources.", None)])
     pages[toc_at] = (f'<section class="page" id="p{toc_n}"><div class="kicker">Contents</div><h2>What\'s inside</h2><div class="toc">{toc}'
                      f'<a href="#p{n}"><b>·</b>Quick reference<span class="num">{n}</span></a></div>'
                      f'<div class="folio"><span>User\'s Guide to Love</span><span>{toc_n}</span></div></section>')
 
     out = [head("User's Guide to Love", "The complete guide to Love, the self-sovereign dating app."),
            bar([("index.html", "house", "Home", ""), (f"#p{toc_n}", "list", "Contents", str(toc_n))] +
-               [(f"#p{chapter_pages[k]}", "bookmark", t, str(chapter_pages[k])) for k, t, *_ in CHAPTERS]),
+               [(f"#p{chapter_pages[k]}", "bookmark", t, str(chapter_pages[k])) for k, t, *_ in CHAPTERS + [(8, "How Love is built")]]),
            f'''<div class="book-top"><b>{ic("heart", 18)}User's Guide to Love</b><nav><a href="index.html">{DOMAIN}</a>
 <button type="button" id="mode-scroll" aria-pressed="true">Scroll</button><button type="button" id="mode-book" aria-pressed="false">Read as a Book</button><button type="button" onclick="print()">Print</button></nav></div>
 <main class="book">{"".join(pages)}</main><div class="pager"><button id="pg-prev">‹ Back</button><span id="pg-n"></span><button id="pg-next">Next ›</button></div>''',
