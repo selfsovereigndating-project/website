@@ -116,6 +116,8 @@ S = [
  ("gm-26-real-app", "Is this the real Love?", "Reproducible builds, signed by maintainers.", "Network", 6),
  ("gw-26-real-app", "Release check, web", "Only builds that pass are the real one.", "Network", 6),
  ("gm-27-offline", "Offline", "Messages wait and send when you're back.", "Network", 6),
+ ("gm-51-testnet-identity", "Test identity", "Testnet makes up a person for you. The name can't be edited.", "Network", 6),
+ ("gm-52-testnet-network", "Test networks", "Two phones on one Wi-Fi, no ID and no internet needed.", "Network", 6),
  ("gw-27-offline", "Offline, web", "Your home node still answers on your Wi-Fi.", "Network", 6),
 
  ("gm-49-gov-vote", "Vote on the limits", "One verified person, one vote. At most 5 % a period.", "Gov", 6),
@@ -504,13 +506,15 @@ CHAPTERS = [
     ["gm-17-link-device", "gm-18-backup", "gm-19-recovery"], "Store your recovery card somewhere you'd keep a passport."),
    ("Graduation, export and delete", "<p>When you find someone, tap <b>We're together</b>. Pause your profile, or keep looking if your relationship is open. Export everything at any time, or delete your identity for good.</p>",
     ["gm-43-graduation", "gm-20-export", "gm-21-delete"], None)]),
- (6, "Under the hood", "Home nodes, helping the network, and checking your app.", [
+ (6, "Under the hood", "Home nodes, helping the network, checking your app, voting, and the test network.", [
    ("How Love works without a server", "<p>Your phone holds your keys. A home node keeps you reachable while your phone sleeps. Volunteer anchors nearby store and relay scrambled data they cannot read.</p>",
     ["m07-hood", "gm-25-home-node"], None),
    ("Help the network, and check your app", "<p>Turn on <b>Help the network</b> to relay for others when plugged in and on Wi-Fi. <b>Is this the real Love?</b> checks that your app matches the signed public release.</p>",
     ["gm-24-help-network", "gm-26-real-app", "gm-27-offline"], None),
    ("Vote on the limits", "<p>The limits on likes, profile unlocks, roses, open conversations and reports aren't set by a company. Every verified person gets one vote on each, six times a year, under <b>Settings › Limits and voting</b>.</p><p>Love writes the ballot itself: keep the limit, or change it by 1 to 5 %. Tick every option you can live with. A limit changes only if at least 60 % of verified people vote on it, and the option ticked most wins. Your ballot is anonymous, and nobody can vote for you.</p>",
-    ["gm-49-gov-vote", "gm-50-gov-results"], "Small steps add up slowly. Love keeps limits to three decimals and shows you the nearest whole number, so a vote can change nothing you'd notice today.")]),
+    ["gm-49-gov-vote", "gm-50-gov-results"], "Small steps add up slowly. Love keeps limits to three decimals and shows you the nearest whole number, so a vote can change nothing you'd notice today."),
+   ("Practise on the test network", "<p>Want to try Love without an ID, or show it to friends? Turn on <b>Under the hood › Testnet</b>. Love restarts on a separate test network and makes up a person for you in about a second: no passport, no scan, no selfie. Your real account stays hidden and untouched until you switch back.</p><p>Your test name and last name come from your test key and <b>can't be edited</b>, so nobody can pretend to be a real person there. Everything else is yours to set: birth date (you still have to be 18 or older), where you are, what you're looking for, and photos, or generated avatars if you'd rather not show your face.</p><p>Choose <b>Start a private test network</b> and scan its code with another phone. On the same Wi-Fi, two phones are enough to match, chat and video-date, even without internet. The public test network starts over every 90 days.</p>",
+    ["gm-51-testnet-identity", "gm-52-testnet-network"], "Everything on a test network is public test data and every card says TEST. Don't share anything real there.")]),
  (7, "LGBTQ+ safety", "Open genders, verification that can't out you, and protections for high-risk people.", [
    ("Gender and seeking, your way", "<p>Gender and seeking are open: pick a preset or write your own, and change it any time. Filters work both ways, so you're never shown to someone whose seeking doesn't include you.</p><p>Relationship styles are said up front. A partner link shows only when both partners co-sign it, and open relationships can <b>keep looking</b> after a match.</p>",
     ["gm-02-preferences", "gm-23-partner-link"], "Friends mode is a gentle way in if you're new to town or new to the community."),
