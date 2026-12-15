@@ -1,0 +1,35 @@
+# Publishes the website to GitHub Pages on every push to main.
+# Pages are generated locally (python3 gen_site.py) and committed;
+# this job only copies the finished files, so it needs no Chrome or Python.
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect site files
+        run: |
+          mkdir -p public
+          cp index.html manual.html queer.html specs.html map.html style.css site.js CNAME public/
+          cp -r img public/
+          touch public/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
