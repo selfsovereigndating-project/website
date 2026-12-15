@@ -816,6 +816,12 @@ SPECS = [
   ("Releases", None, "<p>Reproducible builds, threshold-signed by maintainers, logged publicly, with an in-app “Is this the real Love?” check.</p>"),
   ("Distribution", None, "<p>App Store and EU alternative marketplaces, Google Play, F-Droid, direct APK, desktop installers and the web app.</p>"),
  ]),
+ ("Testnet", [
+  ("Synthetic identities", None, "<p>A separate test network where the app makes up a person on the fly: no ID document, no NFC, no selfie. Two or more apps can match, chat and video-date end to end.</p>"),
+  ("Names", "read-only", "<p>First and last name are derived from the identity key, from mixed name lists of many regions, so they can't be edited and nobody can pose as a real person.</p>"),
+  ("Everything else", None, "<p>Age (18+ still checked), location anywhere on a map, gender, intent, languages, prompts and photos, with generated avatars as an option.</p>"),
+  ("Networks", "90-day resets", "<p>A public testnet that starts over every 90 days, and private test networks by QR invite that work on one Wi-Fi with no internet. Nothing signed on a testnet verifies on the real network.</p>"),
+ ]),
  ("Licence and governance", [
   ("Specification", "CC0", "<p>Public domain. Each layer is a numbered Love Proposal (LP) with test vectors.</p>"),
   ("Code", "0BSD", "<p>Permissive, no conditions. Anyone can build compatible apps; a nightly interop matrix checks them.</p>"),
