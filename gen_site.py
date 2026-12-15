@@ -196,6 +196,7 @@ FAQ = [
  ("What if I lose my phone?", "Install Love on the new phone and pick how to restore: approve it from another linked device, sign in with your passkey backup, or scan your printed recovery card. It takes a minute or two, and your matches and chats come back. As a last resort you can verify again with your ID and start fresh."),
  ("Where is Love available?", "Area by area, wherever about 500 verified people want it. The <a href=\"map.html\">map</a> shows where Love dating pools are open and where they are forming, and you can help start one where you live."),
  ("Is my data sold or used for ads?", "Absolutely not. Now or never. There is no company holding your data, so there is nothing to sell, and no ads to show it to. Your profile, matches and messages live on your devices and are end-to-end encrypted. The licence and the design make it impossible to change later: there is no central database to monetise, even if someone wanted to."),
+ ("Can I try Love without an ID?", "Yes, on the test network. Under the hood › Testnet, Love makes up a person for you with a name you can't change, so you can see how matching, chat and video dates work, or demo Love to friends, with no ID at all. Two phones on one Wi-Fi are enough. It's for trying and testing, not for dating: every card says TEST, and everything is wiped every 90 days. <a href=\"manual.html#ch6\">How it works</a>."),
  ("Can I use it on my computer?", "Yes. The web and desktop apps link to your verified phone with a QR code and work as one of your devices."),
  ("Who builds it?", "A community of volunteers. The spec is public domain and the code is open source, with reproducible, signed releases you can check."),
 ]
@@ -291,7 +292,7 @@ def index():
         "No company in the middle. Just phones, homes and neighbours.",
         "Your phone holds your keys. An optional home node, a laptop, NAS or Raspberry Pi, keeps you reachable when your phone sleeps. Nearby volunteers relay scrambled data they can't read.",
         f'<div class="split"><div><p>When your phone is asleep, messages wait in sealed mailboxes on a few nodes nearby. Phones connect directly when they can and through a relay when they can\'t, and you never configure a port.</p>'
-        f'<p style="margin-top:12px">Releases are built reproducibly and signed by several maintainers, so the app can check that it\'s the real one.</p>'
+        f'<p style="margin-top:12px">Releases are built reproducibly and signed by several maintainers, so the app can check that it\'s the real one.</p><p style="margin-top:12px">Developers and testers can run all of it on a separate <b>test network</b>, with made-up people instead of ID checks: two phones on one Wi-Fi are a whole network.</p>'
         f'<div class="buttons" style="margin-top:20px"><a class="b" href="specs.html">{ic("cpu", 17)}Full tech specs</a></div></div>{term}</div>'))
 
     eli = "".join(f'<div class="c"><h3>{ic(a)}{b}</h3><p>{c}</p></div>' for a, b, c in INNOV_ELI5)
