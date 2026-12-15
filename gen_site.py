@@ -7,8 +7,10 @@ Usage: python3 gen_site.py [--no-images]
 import html, os, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-# mockups live in the plan repository; point LOVE_MOCKUPS at its mockups/ folder
-MOCK = pathlib.Path(os.environ.get("LOVE_MOCKUPS", ROOT.parent / "mockups")).resolve()
+# mockups live in the love repository (design/mockups); set LOVE_MOCKUPS to override.
+# Without it, look for a love checkout beside this repository or one level up.
+_cands = [ROOT.parent / "love/design/mockups", ROOT.parent.parent / "love/design/mockups"]
+MOCK = pathlib.Path(os.environ.get("LOVE_MOCKUPS") or next((c for c in _cands if c.is_dir()), _cands[0])).resolve()
 ICONS = MOCK / "vendor/lucide/icons"
 DOMAIN = "selfsovereigndating.com"
 import hashlib

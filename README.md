@@ -11,8 +11,8 @@ The top-level pages, `style.css` and `site.js` are generated. Edit `gen_site.py`
     python3 gen_site.py --no-images     # pages only
     python3 gen_site.py                 # pages + screenshots into img/{light,dark,night}/
 
-Screenshots and icons come from the plan repository's `mockups/` folder (rendered there with
-`build.py`). By default it is expected at `../mockups`; otherwise set `LOVE_MOCKUPS=/path/to/mockups`.
+Screenshots and icons come from the `love` repository's `design/mockups/` folder (rendered there with
+`build.py`). By default a `love` checkout is expected beside this repository; otherwise set `LOVE_MOCKUPS=/path/to/love/design/mockups`.
 
 Commit the regenerated files; pushing to the default branch deploys them.
 Preview locally: `python3 -m http.server 8765`.
