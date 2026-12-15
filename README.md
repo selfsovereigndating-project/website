@@ -1,7 +1,7 @@
 # selfsovereigndating.com
 
 The website for Love: `index.html` (landing, pilot, every screen), `queer.html` (LGBTQ+ at Love)
-and `manual.html` (User's Guide, scroll or book mode). Served with GitHub Pages (`.github/workflows/pages.yml`).
+and `manual.html` (User’s Guide), `specs.html`, `map.html`. Served with GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Editing
 
