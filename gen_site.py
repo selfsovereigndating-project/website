@@ -240,7 +240,7 @@ def index():
                 ("#screens", "gallery-horizontal", "Closer look", f"{len(S)}"), ("#pilot", "map-pin", "Start a pilot", "8"),
                 ("#faq", "circle-help", "Questions", "9"), ("manual.html", "book-open", "User's Guide", "")])]
     out.append(f'''<header class="hero" id="top"><div class="wrap">
-<a class="brand" href="#top">{ic("heart", 30)}Love</a>
+<a class="brand" href="#top"><img class="logo" src="img/logo.svg" alt="" style="height:36px;width:auto">Love</a>
 <div class="pill"><b>PILOT</b>Opens area by area, wherever enough people want it. iPhone, Android, desktop and web.</div>
 <h1>Dating without a company in the middle.</h1>
 <p class="lead">Real, verified people near you. Your phone holds your identity, your matches and your messages. No ads, no paid boosts, no server that owns your love life. We hope you leave together.</p>
@@ -632,7 +632,7 @@ def queer():
                 ("#moderation", "flag", "Moderation", "6"), ("#who", "eye", "Who sees what", "7"), ("#limits", "info", "What we can't do", "8"), ("index.html#screens-lgbtq", "layout-grid", "LGBTQ+ screens", str(len(LGBTQ))),
                 ("index.html#pilot", "map-pin", "Start a pilot", ""), ("manual.html", "book-open", "User's Guide", "")])]
     out.append(f'''<header class="hero q" id="top"><div class="wrap">
-<a class="brand" href="index.html">{ic("heart", 30)}Love</a>
+<a class="brand" href="index.html"><img class="logo" src="img/logo.svg" alt="" style="height:36px;width:auto">Love</a>
 <div class="pill"><b>GUIDE</b>LGBTQ+ at Love</div>
 <h1>Queer safety, built into the protocol.</h1>
 <p class="lead">Mainstream apps learned the hard way that dating data can out people, locate them, and put them at risk. Love was designed around that from the first line of the spec: open genders, mutual filters, verification that can't be traced back to you, and location that can't be pinned down.</p>
@@ -846,7 +846,7 @@ def specs():
     for t, items in SPECS:
         body = "".join(f'<div class="spec"><h3>{h}</h3>{f"<span class=v>{v}</span>" if v else ""}{b}</div>' for h, v, b in items)
         rows.append(f'<section class="srow" id="{slug(t)}"><h2>{t}</h2><div class="body">{body}</div></section>')
-    out.append(f'''<main class="specs" id="top"><a class="brand" href="index.html" style="margin:40px 0 0">{ic("heart", 30)}Love</a>
+    out.append(f'''<main class="specs" id="top"><a class="brand" href="index.html" style="margin:40px 0 0"><img class="logo" src="img/logo.svg" alt="" style="height:36px;width:auto">Love</a>
 <h1>Tech specs</h1><p class="intro">What Love 1.0 is built on and the targets it has to meet before release. These are design targets from the public plan, not measurements yet.</p>
 <nav class="sjump" aria-label="Sections">{jump}</nav>{"".join(rows)}
 <p class="specnote">Planned specifications; details may change before release. Performance figures are release gates: a version that misses them doesn't ship. The full plan, with reasons for each choice, is in the project repository.</p></main>''')
@@ -857,7 +857,7 @@ def specs():
 def mapp():
     out = [head("Love: where it's open", "Map of areas where Love dating pools are open or forming."),
            bar([("index.html", "house", "Home", ""), ("index.html#pilot", "map-pin", "Start a pilot", ""), ("manual.html", "book-open", "User's Guide", "")])]
-    out.append(f'''<main class="mapfull"><div class="mapcard"><a class="brand" href="index.html">{ic("heart", 26)}Love</a>
+    out.append(f'''<main class="mapfull"><div class="mapcard"><a class="brand" href="index.html"><img class="logo" src="img/logo.svg" alt="" style="height:32px;width:auto">Love</a>
 <h1>Where Love is open</h1><p>This map will show every Love dating pool: areas that are open, and areas still gathering people. Each phone checks an area's status itself; the map only draws what the network already says.</p>
 <ul class="legend"><li><i class="open"></i>Open</li><li><i class="forming"></i>Forming</li></ul>
 <p class="soft">Map coming soon. Want Love near you? <a href="index.html#pilot">Start a pilot in your area</a>.</p></div></main>''')
