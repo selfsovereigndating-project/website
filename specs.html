@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Love: tech specs</title>
 <meta name="description" content="Technical specifications for Love 1.0: platforms, verification, cryptography, network, limits and performance."><link rel="canonical" href="https://selfsovereigndating.com/">
 <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=8aa7afc4"><script>document.documentElement.dataset.theme=localStorage.getItem("love-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script></head><body>
+<link rel="stylesheet" href="style.css?v=d4ebc9ae"><script>document.documentElement.dataset.theme=localStorage.getItem("love-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script></head><body>
 <aside class="bar" aria-label="Site menu"><div class="bar-head"><svg
   class="lucide lucide-heart"
   xmlns="http://www.w3.org/2000/svg"
@@ -138,8 +138,926 @@
 <div class="meter"><a href="index.html#pilot">Your area · 312 of 500</a><i><b style="width:62%"></b></i></div></div></aside>
 <main class="specs" id="top"><a class="brand" href="index.html" style="margin:40px 0 0"><img class="logo" src="img/logo.svg" alt="" style="height:36px;width:auto">Love</a>
 <h1>Tech specs</h1><p class="intro">What Love 1.0 is built on and the targets it has to meet before release. These are design targets from the public plan, not measurements yet.</p>
-<nav class="sjump" aria-label="Sections"><a href="#platforms">Platforms</a><a href="#verification">Verification</a><a href="#cryptography">Cryptography</a><a href="#messaging-and-calls">Messaging and calls</a><a href="#network">Network</a><a href="#discovery-and-location">Discovery and location</a><a href="#profiles-and-media">Profiles and media</a><a href="#limits">Limits</a><a href="#limit-governance">Limit governance</a><a href="#performance">Performance</a><a href="#safety-and-moderation">Safety and moderation</a><a href="#accessibility-and-languages">Accessibility and languages</a><a href="#software-and-releases">Software and releases</a><a href="#testnet">Testnet</a><a href="#licence-and-governance">Licence and governance</a></nav><section class="srow" id="platforms"><h2>Platforms</h2><div class="body"><div class="spec"><h3>Phones</h3><ul><li>iOS 16 or later (arm64)</li><li>Android 8 or later (arm64-v8a, armeabi-v7a, x86_64)</li></ul></div><div class="spec"><h3>Computers</h3><ul><li>macOS 12 or later (Apple silicon and Intel)</li><li>Windows 10 and 11 (x86_64, arm64)</li><li>Linux (x86_64, aarch64; riscv64 best effort)</li></ul></div><div class="spec"><h3>Web</h3><p>Progressive web app in current browsers, linked to a verified phone by QR code. WebTransport and WebRTC, keys held non-extractably in WebCrypto.</p></div><div class="spec"><h3>Home node and CLI</h3><p>Headless daemon and CLI on Linux, macOS, Windows, FreeBSD, OpenBSD and NetBSD. Packages for Umbrel, Start9, YunoHost, OpenWrt and NixOS.</p></div></div></section><section class="srow" id="verification"><h2>Verification</h2><div class="body"><div class="spec"><h3>Documents</h3><p>Passports and ID cards with an NFC chip (ICAO 9303), read on the phone. Dutch and German documents first.</p></div><div class="spec"><h3>What is proven</h3><p>“A real, unique adult (18+)”, in zero knowledge. No name, number, photo or birth date leaves the phone.</p></div><div class="spec"><h3>Unlinkability</h3><p>The registry stores a document fingerprint bound to an anonymous membership token. A profile proves membership with its own separate fingerprint, so an issuing state can't tell which profile is whose.</p></div><div class="spec"><h3>Time to verify</h3><span class=v>≈ 2 min</span><p>Full onboarding: median 4 minutes or less, with at least 90 % completing it unaided, including people over 60.</p></div></div></section><section class="srow" id="cryptography"><h2>Cryptography</h2><div class="body"><div class="spec"><h3>Identity keys</h3><p>Ed25519 identity and rotation keys, with a key event log so keys can be rotated and devices revoked.</p></div><div class="spec"><h3>Device keys</h3><p>P-256, held in Secure Enclave, StrongBox, TPM or WebCrypto, never exported.</p></div><div class="spec"><h3>Encryption</h3><p>Post-quantum hybrid from day one: X-Wing (X25519 + ML-KEM-768) key encapsulation, ChaCha20-Poly1305 or AES-256-GCM.</p></div><div class="spec"><h3>Proofs and hashes</h3><p>Groth16 zero-knowledge proofs (or a universal-setup system), BLAKE3 for content, Poseidon inside circuits. No home-made primitives.</p></div></div></section><section class="srow" id="messaging-and-calls"><h2>Messaging and calls</h2><div class="body"><div class="spec"><h3>Chat</h3><p>MLS (RFC 9420) through OpenMLS. Every match is a group of both people's devices, so multi-device sync is built in. Messages are signed, so reports can be verified.</p></div><div class="spec"><h3>Likes</h3><p>Sealed with HPKE (RFC 9180). The network carries them without learning who liked whom; matches are detected on the phones.</p></div><div class="spec"><h3>Video dates</h3><p>WebRTC, peer to peer or through a blind relay. Signalling travels inside the encrypted chat. Cameras start off; no recording feature.</p></div><div class="spec"><h3>Push</h3><p>Content-free wake-ups through APNs, FCM or UnifiedPush, via several independent stateless gateways. Desktops and home nodes need none.</p></div></div></section><section class="srow" id="network"><h2>Network</h2><div class="body"><div class="spec"><h3>Transport</h3><p>QUIC with TLS 1.3 (RFC 9000/9001); WebTransport and WebRTC for browsers; TCP/TLS and WebSocket on port 443 as fallbacks.</p></div><div class="spec"><h3>Connectivity</h3><p>LAN, then IPv6, then hole punching, then relay. Nobody ever configures a port.</p></div><div class="spec"><h3>Overlay</h3><p>Kademlia DHT with S/Kademlia disjoint lookups and IP/ASN diversity limits, built on rust-libp2p modules.</p></div><div class="spec"><h3>Node roles</h3><ul><li>Leaf: phones and browsers</li><li>Home node: your own laptop, NAS or Raspberry Pi</li><li>Anchor: opt-in volunteers who store and relay sealed data, with caps, never on battery</li></ul></div></div></section><section class="srow" id="discovery-and-location"><h2>Discovery and location</h2><div class="body"><div class="spec"><h3>Area</h3><span class=v>≈ 36 km²</span><p>Location becomes an H3 hexagon (resolution 6) on the phone. Coordinates never leave it. Discreet mode widens it to about 250 km².</p></div><div class="spec"><h3>Distance shown</h3><p>In buckets only: under 10 km, under 25 km and so on, which makes trilateration impossible.</p></div><div class="spec"><h3>Profile stubs</h3><span class=v>≈ 500 B</span><p>Synced openly within a region by set reconciliation. A metro area of 50,000 profiles is about 25 MB once, then 3–4 MB a day.</p></div><div class="spec"><h3>Expiry</h3><span class=v>7 days</span><p>Cards expire unless renewed, so there are no zombie profiles.</p></div></div></section><section class="srow" id="profiles-and-media"><h2>Profiles and media</h2><div class="body"><div class="spec"><h3>Photos</h3><span class=v>up to 6</span><p>Captured in the app, about 200 KB each.</p></div><div class="spec"><h3>Films</h3><span class=v>up to 2 × 15 s</span><p>H.264 High 720p, about 2 MB each, with captions transcribed on the device (WebVTT).</p></div><div class="spec"><h3>Locked media</h3><p>Each look is an anonymous, budgeted key request. Keys are held 3-of-7 by threshold keyholders; media is seeded by the owner and 5 anchors.</p></div><div class="spec"><h3>Streaming</h3><p>Content-addressed chunks hashed with BLAKE3, so films start playing before they finish downloading.</p></div></div></section><section class="srow" id="limits"><h2>Limits</h2><div class="body"><div class="spec"><h3>Likes</h3><span class=v>12 / day</span><p>So each one means something.</p></div><div class="spec"><h3>Profile unlocks</h3><span class=v>40 / day</span><p>Deliberate browsing, and expensive scraping.</p></div><div class="spec"><h3>Roses</h3><span class=v>1 / week</span><p>A rare, costly signal.</p></div><div class="spec"><h3>Open conversations</h3><span class=v>7 per mode</span><p>Less ghosting, more depth. Reports: 10 a day, against brigading.</p></div></div></section><section class="srow" id="limit-governance"><h2>Limit governance</h2><div class="body"><div class="spec"><h3>Who decides</h3><span class=v>1 person, 1 vote</span><p>Every verified identity in the registry when a period opens, one vote per limit. The foundation has no vote and no veto: apps read the result from the network and apply it. No delegation; a ballot needs the identity's own secret.</p></div><div class="spec"><h3>Proposals</h3><span class=v>11 per limit</span><p>Deterministic, written by the protocol: keep, or −5 to +5 % in 1 % steps. Each proposal is the CBOR tuple [period, limit, step], identified by its BLAKE3 hash. Nobody submits, words or bundles proposals.</p></div><div class="spec"><h3>Change per period</h3><span class=v>± 5 %</span><p>Compounding from the stored value, kept in thousandths. You get the nearest whole number, never below 1. At most ×1.34 up or ×0.74 down in a year.</p></div><div class="spec"><h3>Periods</h3><span class=v>6 a year</span><p>Opening 1 Jan, 1 Mar, 1 May, 1 Jul, 1 Sep and 1 Nov (UTC). Six weeks of voting, one week to reconcile and witness the tally; new values apply when the next period opens.</p></div><div class="spec"><h3>Quorum</h3><span class=v>60 %</span><p>A limit changes only if ballots on it come from at least 60 % of eligible identities. Then the most-approved option wins; ties go to the smaller change.</p></div><div class="spec"><h3>Ballots</h3><span class=v>Approval, anonymous</span><p>Approve several options for the same limit, in one final ballot per limit. A Semaphore-style membership proof and a per-period nullifier stop double voting without revealing who voted.</p></div></div></section><section class="srow" id="performance"><h2>Performance</h2><div class="body"><div class="spec"><h3>Cold start</h3><span class=v>≤ 1.5 s</span><p>On a mid-range 2022 phone.</p></div><div class="spec"><h3>Next card</h3><span class=v>≤ 100 ms</span><p>95th percentile, prefetched. A card on a cold 4G connection: first frame within 1.5 s.</p></div><div class="spec"><h3>Messages and calls</h3><span class=v>< 1 s</span><p>Message delivery, median, both online. Video date from tap to ringing: 3 s or less. Match notification to a sleeping phone: under 30 s.</p></div><div class="spec"><h3>Battery and data</h3><span class=v>≤ 2 % / day</span><p>Background battery. Mobile data: 30 MB a day or less typically; heavy syncs on Wi-Fi only. Crash-free sessions: 99.8 % or more.</p></div></div></section><section class="srow" id="safety-and-moderation"><h2>Safety and moderation</h2><div class="body"><div class="spec"><h3>Who can act</h3><p>Only verified, unique adults can publish a card, unlock media, like or chat. Visitors can look around, blurred, and never be seen.</p></div><div class="spec"><h3>On-device protection</h3><p>Anti-scam coach, nudity shield, app lock, disguised icon, content-free notifications and panic wipe.</p></div><div class="spec"><h3>Reports</h3><p>Verifiable: signed messages chosen by the reporter, seen only by the moderators they trust.</p></div><div class="spec"><h3>Labelers</h3><p>Pluggable and plural, AT Protocol-style. Every label has a reason, an expiry and an appeal path.</p></div></div></section><section class="srow" id="accessibility-and-languages"><h2>Accessibility and languages</h2><div class="body"><div class="spec"><h3>Standard</h3><span class=v>WCAG 2.2 AA</span><p>VoiceOver and TalkBack on every element, buttons for every gesture, reduced motion and a high-contrast theme.</p></div><div class="spec"><h3>Text size</h3><span class=v>200 %</span><p>Dynamic Type and font scaling hold their layout at 200 %.</p></div><div class="spec"><h3>Languages</h3><p>Dutch, English and German at launch, with full internationalisation and right-to-left layouts from day one.</p></div><div class="spec"><h3>Inclusion</h3><p>Gender and orientation are open sets. Partner, friends or both; intents and relationship styles said up front.</p></div></div></section><section class="srow" id="software-and-releases"><h2>Software and releases</h2><div class="body"><div class="spec"><h3>Core</h3><p>Memory-safe Rust core with SDKs for other languages. Local store: SQLite with SQLCipher.</p></div><div class="spec"><h3>App</h3><p>Flutter reference app on iOS, Android, macOS, Windows, Linux and the web, through flutter_rust_bridge.</p></div><div class="spec"><h3>Releases</h3><p>Reproducible builds, threshold-signed by maintainers, logged publicly, with an in-app “Is this the real Love?” check.</p></div><div class="spec"><h3>Distribution</h3><p>App Store and EU alternative marketplaces, Google Play, F-Droid, direct APK, desktop installers and the web app.</p></div></div></section><section class="srow" id="testnet"><h2>Testnet</h2><div class="body"><div class="spec"><h3>Synthetic identities</h3><p>A separate test network where the app makes up a person on the fly: no ID document, no NFC, no selfie. Two or more apps can match, chat and video-date end to end.</p></div><div class="spec"><h3>Names</h3><span class=v>read-only</span><p>First and last name are derived from the identity key, from mixed name lists of many regions, so they can't be edited and nobody can pose as a real person.</p></div><div class="spec"><h3>Everything else</h3><p>Age (18+ still checked), location anywhere on a map, gender, intent, languages, prompts and photos, with generated avatars as an option.</p></div><div class="spec"><h3>Networks</h3><span class=v>90-day resets</span><p>A public testnet that starts over every 90 days, and private test networks by QR invite that work on one Wi-Fi with no internet. Nothing signed on a testnet verifies on the real network.</p></div></div></section><section class="srow" id="licence-and-governance"><h2>Licence and governance</h2><div class="body"><div class="spec"><h3>Specification</h3><span class=v>CC0</span><p>Public domain. Each layer is a numbered Love Proposal (LP) with test vectors.</p></div><div class="spec"><h3>Code</h3><span class=v>0BSD</span><p>Permissive, no conditions. Anyone can build compatible apps; a nightly interop matrix checks them.</p></div><div class="spec"><h3>Steward</h3><p>A community of volunteers, bound by a charter that bans engagement tricks. No one holds user data, and a transparency report is published.</p></div><div class="spec"><h3>Funding</h3><p>Grants, donations and optional “it worked” tips. No ads, no subscriptions, no selling data.</p></div></div></section>
+<nav class="sjump" aria-label="Sections"><a href="#platforms">Platforms</a><a href="#verification">Verification</a><a href="#cryptography">Cryptography</a><a href="#messaging-and-calls">Messaging and calls</a><a href="#network">Network</a><a href="#discovery-and-location">Discovery and location</a><a href="#profiles-and-media">Profiles and media</a><a href="#limits">Limits</a><a href="#limit-governance">Limit governance</a><a href="#performance">Performance</a><a href="#safety-and-moderation">Safety and moderation</a><a href="#accessibility-and-languages">Accessibility and languages</a><a href="#software-and-releases">Software and releases</a><a href="#testnet">Testnet</a><a href="#licence-and-governance">Licence and governance</a></nav><section class="srow" id="platforms"><h2>Platforms</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-smartphone"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect x="6" y="2" width="12" height="20" rx="2" ry="2" />
+  <path d="M12 18h.01" />
+</svg></i>Phones</h3><ul><li>iOS 16 or later (arm64)</li><li>Android 8 or later (arm64-v8a, armeabi-v7a, x86_64)</li></ul></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-laptop"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" />
+  <path d="M20.054 15.987H3.946" />
+</svg></i>Computers</h3><ul><li>macOS 12 or later (Apple silicon and Intel)</li><li>Windows 10 and 11 (x86_64, arm64)</li><li>Linux (x86_64, aarch64; riscv64 best effort)</li></ul></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-globe"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+  <path d="M2 12h20" />
+</svg></i>Web</h3><p>Progressive web app in current browsers, linked to a verified phone by QR code. WebTransport and WebRTC, keys held non-extractably in WebCrypto.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-server"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+  <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+  <line x1="6" x2="6.01" y1="6" y2="6" />
+  <line x1="6" x2="6.01" y1="18" y2="18" />
+</svg></i>Home node and CLI</h3><p>Headless daemon and CLI on Linux, macOS, Windows, FreeBSD, OpenBSD and NetBSD. Packages for Umbrel, Start9, YunoHost, OpenWrt and NixOS.</p></div></div></section><section class="srow" id="verification"><h2>Verification</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-id-card"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13 19a4 4 0 0 0-8 0" />
+  <path d="M16 10h2" />
+  <path d="M16 14h2" />
+  <circle cx="9" cy="12" r="3" />
+  <rect x="2" y="5" width="20" height="14" rx="2" />
+</svg></i>Documents</h3><p>Passports and ID cards with an NFC chip (ICAO 9303), read on the phone. Support starts with a first set of issuing countries and grows from there.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-badge-check"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" />
+  <path d="m16 9-5.5 5.5L8 12" />
+</svg></i>What is proven</h3><p>“A real, unique adult (18+)”, in zero knowledge. No name, number, photo or birth date leaves the phone.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-unlink"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" />
+  <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" />
+  <path d="M17 20v2" />
+  <path d="M2 7h2" />
+  <path d="M20 17h2" />
+  <path d="M7 2v2" />
+</svg></i>Unlinkability</h3><p>The registry stores a document fingerprint bound to an anonymous membership token. A profile proves membership with its own separate fingerprint, so an issuing state can't tell which profile is whose.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-timer"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="10" x2="14" y1="2" y2="2" />
+  <line x1="12" x2="15" y1="14" y2="11" />
+  <circle cx="12" cy="14" r="8" />
+</svg></i>Time to verify</h3><span class=v>≈ 2 min</span><p>Full onboarding: median 4 minutes or less, with at least 90 % completing it unaided, including people over 60.</p></div></div></section><section class="srow" id="cryptography"><h2>Cryptography</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-key-round"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+  <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+</svg></i>Identity keys</h3><p>Ed25519 identity and rotation keys, with a key event log so keys can be rotated and devices revoked.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-key"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m2 21 9.6-9.6" />
+  <path d="m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19" />
+  <circle cx="15.5" cy="7.5" r="5.5" />
+</svg></i>Device keys</h3><p>P-256, held in Secure Enclave, StrongBox, TPM or WebCrypto, never exported.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-lock"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+</svg></i>Encryption</h3><p>Post-quantum hybrid from day one: X-Wing (X25519 + ML-KEM-768) key encapsulation, ChaCha20-Poly1305 or AES-256-GCM.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-hash"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="4" x2="20" y1="9" y2="9" />
+  <line x1="4" x2="20" y1="15" y2="15" />
+  <line x1="10" x2="8" y1="3" y2="21" />
+  <line x1="16" x2="14" y1="3" y2="21" />
+</svg></i>Proofs and hashes</h3><p>Groth16 zero-knowledge proofs (or a universal-setup system), BLAKE3 for content, Poseidon inside circuits. No home-made primitives.</p></div></div></section><section class="srow" id="messaging-and-calls"><h2>Messaging and calls</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-message-circle"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+</svg></i>Chat</h3><p>MLS (RFC 9420) through OpenMLS. Every match is a group of both people's devices, so multi-device sync is built in. Messages are signed, so reports can be verified.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-heart"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+</svg></i>Likes</h3><p>Sealed with HPKE (RFC 9180). The network carries them without learning who liked whom; matches are detected on the phones.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-video"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+  <rect x="2" y="6" width="14" height="12" rx="2" />
+</svg></i>Video dates</h3><p>WebRTC, peer to peer or through a blind relay. Signalling travels inside the encrypted chat. Cameras start off; no recording feature.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-bell"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+</svg></i>Push</h3><p>Content-free wake-ups through APNs, FCM or UnifiedPush, via several independent stateless gateways. Desktops and home nodes need none.</p></div></div></section><section class="srow" id="network"><h2>Network</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-zap"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />
+</svg></i>Transport</h3><p>QUIC with TLS 1.3 (RFC 9000/9001); WebTransport and WebRTC for browsers; TCP/TLS and WebSocket on port 443 as fallbacks.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-network"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect x="16" y="16" width="6" height="6" rx="1" />
+  <rect x="2" y="16" width="6" height="6" rx="1" />
+  <rect x="9" y="2" width="6" height="6" rx="1" />
+  <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+  <path d="M12 12V8" />
+</svg></i>Connectivity</h3><p>LAN, then IPv6, then hole punching, then relay. Nobody ever configures a port.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-waypoints"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m10.586 5.414-5.172 5.172" />
+  <path d="m18.586 13.414-5.172 5.172" />
+  <path d="M6 12h12" />
+  <circle cx="12" cy="20" r="2" />
+  <circle cx="12" cy="4" r="2" />
+  <circle cx="20" cy="12" r="2" />
+  <circle cx="4" cy="12" r="2" />
+</svg></i>Overlay</h3><p>Kademlia DHT with S/Kademlia disjoint lookups and IP/ASN diversity limits, built on rust-libp2p modules.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-server-cog"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m10.852 14.772-.383.923" />
+  <path d="M13.148 14.772a3 3 0 1 0-2.296-5.544l-.383-.923" />
+  <path d="m13.148 9.228.383-.923" />
+  <path d="m13.53 15.696-.382-.924a3 3 0 1 1-2.296-5.544" />
+  <path d="m14.772 10.852.923-.383" />
+  <path d="m14.772 13.148.923.383" />
+  <path d="M4.5 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-.5" />
+  <path d="M4.5 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-.5" />
+  <path d="M6 18h.01" />
+  <path d="M6 6h.01" />
+  <path d="m9.228 10.852-.923-.383" />
+  <path d="m9.228 13.148-.923.383" />
+</svg></i>Node roles</h3><ul><li>Leaf: phones and browsers</li><li>Home node: your own laptop, NAS or Raspberry Pi</li><li>Anchor: opt-in volunteers who store and relay sealed data, with caps, never on battery</li></ul></div></div></section><section class="srow" id="discovery-and-location"><h2>Discovery and location</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-hexagon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16" />
+</svg></i>Area</h3><span class=v>≈ 36 km²</span><p>Location becomes an H3 hexagon (resolution 6) on the phone. Coordinates never leave it. Discreet mode widens it to about 250 km².</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-ruler"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" />
+  <path d="m14.5 12.5 2-2" />
+  <path d="m11.5 9.5 2-2" />
+  <path d="m8.5 6.5 2-2" />
+  <path d="m17.5 15.5 2-2" />
+</svg></i>Distance shown</h3><p>In buckets only: under 10 km, under 25 km and so on, which makes trilateration impossible.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-id-card"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13 19a4 4 0 0 0-8 0" />
+  <path d="M16 10h2" />
+  <path d="M16 14h2" />
+  <circle cx="9" cy="12" r="3" />
+  <rect x="2" y="5" width="20" height="14" rx="2" />
+</svg></i>Profile stubs</h3><span class=v>≈ 500 B</span><p>Synced openly within a region by set reconciliation. A metro area of 50,000 profiles is about 25 MB once, then 3–4 MB a day.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-calendar-clock"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 2v3" />
+  <path d="M17 15.5v1.7l1 .625" />
+  <path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935" />
+  <path d="M3 9h9.873" />
+  <path d="M8 2v3" />
+  <circle cx="17" cy="17" r="5" />
+</svg></i>Expiry</h3><span class=v>7 days</span><p>Cards expire unless renewed, so there are no zombie profiles.</p></div></div></section><section class="srow" id="profiles-and-media"><h2>Profiles and media</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-camera"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" />
+  <circle cx="12" cy="13" r="3" />
+</svg></i>Photos</h3><span class=v>up to 6</span><p>Captured in the app, about 200 KB each.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-film"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M7 3v18" />
+  <path d="M3 7.5h4" />
+  <path d="M3 12h18" />
+  <path d="M3 16.5h4" />
+  <path d="M17 3v18" />
+  <path d="M17 7.5h4" />
+  <path d="M17 16.5h4" />
+</svg></i>Films</h3><span class=v>up to 2 × 15 s</span><p>H.264 High 720p, about 2 MB each, with captions transcribed on the device (WebVTT).</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-lock-keyhole"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="16" r="1" />
+  <rect x="3" y="10" width="18" height="12" rx="2" />
+  <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+</svg></i>Locked media</h3><p>Each look is an anonymous, budgeted key request. Keys are held 3-of-7 by threshold keyholders; media is seeded by the owner and 5 anchors.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-play"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+</svg></i>Streaming</h3><p>Content-addressed chunks hashed with BLAKE3, so films start playing before they finish downloading.</p></div></div></section><section class="srow" id="limits"><h2>Limits</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-heart"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+</svg></i>Likes</h3><span class=v>12 / day</span><p>So each one means something.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-eye"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+  <circle cx="12" cy="12" r="3" />
+</svg></i>Profile unlocks</h3><span class=v>40 / day</span><p>Deliberate browsing, and expensive scraping.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-flower-2"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" />
+  <circle cx="12" cy="8" r="2" />
+  <path d="M12 10v12" />
+  <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5" />
+  <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5" />
+</svg></i>Roses</h3><span class=v>1 / week</span><p>A rare, costly signal.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-messages-square"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+  <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />
+</svg></i>Open conversations</h3><span class=v>7 per mode</span><p>Less ghosting, more depth. Reports: 10 a day, against brigading.</p></div></div></section><section class="srow" id="limit-governance"><h2>Limit governance</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-users"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" />
+</svg></i>Who decides</h3><span class=v>1 person, 1 vote</span><p>Every verified identity in the registry when a period opens, one vote per limit. The foundation has no vote and no veto: apps read the result from the network and apply it. No delegation; a ballot needs the identity's own secret.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-list-checks"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13 5h8" />
+  <path d="M13 12h8" />
+  <path d="M13 19h8" />
+  <path d="m3 17 2 2 4-4" />
+  <path d="m3 7 2 2 4-4" />
+</svg></i>Proposals</h3><span class=v>11 per limit</span><p>Deterministic, written by the protocol: keep, or −5 to +5 % in 1 % steps. Each proposal is the CBOR tuple [period, limit, step], identified by its BLAKE3 hash. Nobody submits, words or bundles proposals.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-sliders-horizontal"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" />
+</svg></i>Change per period</h3><span class=v>± 5 %</span><p>Compounding from the stored value, kept in thousandths. You get the nearest whole number, never below 1. At most ×1.34 up or ×0.74 down in a year.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-calendar"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+</svg></i>Periods</h3><span class=v>6 a year</span><p>Opening 1 Jan, 1 Mar, 1 May, 1 Jul, 1 Sep and 1 Nov (UTC). Six weeks of voting, one week to reconcile and witness the tally; new values apply when the next period opens.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-percent"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="19" x2="5" y1="5" y2="19" />
+  <circle cx="6.5" cy="6.5" r="2.5" />
+  <circle cx="17.5" cy="17.5" r="2.5" />
+</svg></i>Quorum</h3><span class=v>60 %</span><p>A limit changes only if ballots on it come from at least 60 % of eligible identities. Then the most-approved option wins; ties go to the smaller change.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-vote"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m9 12 2 2 4-4" />
+  <path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5z" />
+  <path d="M22 19H2" />
+</svg></i>Ballots</h3><span class=v>Approval, anonymous</span><p>Approve several options for the same limit, in one final ballot per limit. A Semaphore-style membership proof and a per-period nullifier stop double voting without revealing who voted.</p></div></div></section><section class="srow" id="performance"><h2>Performance</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-rocket"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+  <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" />
+  <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" />
+  <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" />
+</svg></i>Cold start</h3><span class=v>≤ 1.5 s</span><p>On a mid-range 2022 phone.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-gauge"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m12 14 4-4" />
+  <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+</svg></i>Next card</h3><span class=v>≤ 100 ms</span><p>95th percentile, prefetched. A card on a cold 4G connection: first frame within 1.5 s.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-phone"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+</svg></i>Messages and calls</h3><span class=v>< 1 s</span><p>Message delivery, median, both online. Video date from tap to ringing: 3 s or less. Match notification to a sleeping phone: under 30 s.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-battery-medium"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 14v-4" />
+  <path d="M22 14v-4" />
+  <path d="M6 14v-4" />
+  <rect x="2" y="6" width="16" height="12" rx="2" />
+</svg></i>Battery and data</h3><span class=v>≤ 2 % / day</span><p>Background battery. Mobile data: 30 MB a day or less typically; heavy syncs on Wi-Fi only. Crash-free sessions: 99.8 % or more.</p></div></div></section><section class="srow" id="safety-and-moderation"><h2>Safety and moderation</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-shield"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+</svg></i>Who can act</h3><p>Only verified, unique adults can publish a card, unlock media, like or chat. Visitors can look around, blurred, and never be seen.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-shield-check"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg></i>On-device protection</h3><p>Anti-scam coach, nudity shield, app lock, disguised icon, content-free notifications and panic wipe.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-flag"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />
+</svg></i>Reports</h3><p>Verifiable: signed messages chosen by the reporter, seen only by the moderators they trust.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-tags"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" />
+  <path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" />
+  <circle cx="10.5" cy="6.5" r=".5" fill="currentColor" />
+</svg></i>Labelers</h3><p>Pluggable and plural, AT Protocol-style. Every label has a reason, an expiry and an appeal path.</p></div></div></section><section class="srow" id="accessibility-and-languages"><h2>Accessibility and languages</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-accessibility"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13.76 17.5a5 5 0 0 0-6.88-6" />
+  <path d="M18 19v-5.78a1 1 0 0 0-1.196-.98L13 13" />
+  <path d="M4.24 14.5a5 5 0 0 0 6.88 6" />
+  <path d="m5 8 2.527-2.527a1 1 0 0 1 1.091-.215l4.802 2a.5.5 0 0 1 .215.753L11.14 11.5" />
+  <circle cx="16" cy="4" r="1" fill="currentColor" />
+</svg></i>Standard</h3><span class=v>WCAG 2.2 AA</span><p>VoiceOver and TalkBack on every element, buttons for every gesture, reduced motion and a high-contrast theme.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-type"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 4v16" />
+  <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
+  <path d="M9 20h6" />
+</svg></i>Text size</h3><span class=v>200 %</span><p>Dynamic Type and font scaling hold their layout at 200 %.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-languages"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m5 8 6 6" />
+  <path d="m4 14 6-6 2-3" />
+  <path d="M2 5h12" />
+  <path d="M7 2h1" />
+  <path d="m22 22-5-10-5 10" />
+  <path d="M14 18h6" />
+</svg></i>Languages</h3><p>Dutch, English and German at launch, with full internationalisation and right-to-left layouts from day one.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-hand-heart"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
+  <path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" />
+  <path d="m2 15 6 6" />
+  <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />
+</svg></i>Inclusion</h3><p>Gender and orientation are open sets. Partner, friends or both; intents and relationship styles said up front.</p></div></div></section><section class="srow" id="software-and-releases"><h2>Software and releases</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-cpu"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 20v2" />
+  <path d="M12 2v2" />
+  <path d="M17 20v2" />
+  <path d="M17 2v2" />
+  <path d="M2 12h2" />
+  <path d="M2 17h2" />
+  <path d="M2 7h2" />
+  <path d="M20 12h2" />
+  <path d="M20 17h2" />
+  <path d="M20 7h2" />
+  <path d="M7 20v2" />
+  <path d="M7 2v2" />
+  <rect x="4" y="4" width="16" height="16" rx="2" />
+  <rect x="8" y="8" width="8" height="8" rx="1" />
+</svg></i>Core</h3><p>Memory-safe Rust core with SDKs for other languages. Local store: SQLite with SQLCipher.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-app-window"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect x="2" y="4" width="20" height="16" rx="2" />
+  <path d="M14 4v4" />
+  <path d="M18 4v4" />
+  <path d="M2 8h20" />
+</svg></i>App</h3><p>Flutter reference app on iOS, Android, macOS, Windows, Linux and the web, through flutter_rust_bridge.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-package"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+  <path d="M12 22V12" />
+  <polyline points="3.29 7 12 12 20.71 7" />
+  <path d="m7.5 4.27 9 5.15" />
+</svg></i>Releases</h3><p>Reproducible builds, threshold-signed by maintainers, logged publicly, with an in-app “Is this the real Love?” check.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-download"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+</svg></i>Distribution</h3><p>App Store and EU alternative marketplaces, Google Play, F-Droid, direct APK, desktop installers and the web app.</p></div></div></section><section class="srow" id="testnet"><h2>Testnet</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-user-cog"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 15H6a4 4 0 0 0-4 4v2" />
+  <path d="m14.305 16.53.923-.382" />
+  <path d="m15.228 13.852-.923-.383" />
+  <path d="m16.852 12.228-.383-.923" />
+  <path d="m16.852 17.772-.383.924" />
+  <path d="m19.148 12.228.383-.923" />
+  <path d="m19.53 18.696-.382-.924" />
+  <path d="m20.772 13.852.924-.383" />
+  <path d="m20.772 16.148.924.383" />
+  <circle cx="18" cy="15" r="3" />
+  <circle cx="9" cy="7" r="4" />
+</svg></i>Synthetic identities</h3><p>A separate test network where the app makes up a person on the fly: no ID document, no NFC, no selfie. Two or more apps can match, chat and video-date end to end.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-at-sign"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+</svg></i>Names</h3><span class=v>read-only</span><p>First and last name are derived from the identity key, from mixed name lists of many regions, so they can't be edited and nobody can pose as a real person.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-flask-conical"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />
+  <path d="M6.453 15h11.094" />
+  <path d="M8.5 2h7" />
+</svg></i>Everything else</h3><p>Age (18+ still checked), location anywhere on a map, gender, intent, languages, prompts and photos, with generated avatars as an option.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-refresh-cw"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" />
+  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+  <path d="M8 16H3v5" />
+</svg></i>Networks</h3><span class=v>90-day resets</span><p>A public testnet that starts over every 90 days, and private test networks by QR invite that work on one Wi-Fi with no internet. Nothing signed on a testnet verifies on the real network.</p></div></div></section><section class="srow" id="licence-and-governance"><h2>Licence and governance</h2><div class="body"><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-file-text"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg></i>Specification</h3><span class=v>CC0</span><p>Public domain. Each layer is a numbered Love Proposal (LP) with test vectors.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-code"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m16 18 6-6-6-6" />
+  <path d="m8 6-6 6 6 6" />
+</svg></i>Code</h3><span class=v>0BSD</span><p>Permissive, no conditions. Anyone can build compatible apps; a nightly interop matrix checks them.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-landmark"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 18v-7" />
+  <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" />
+  <path d="M14 18v-7" />
+  <path d="M18 18v-7" />
+  <path d="M3 22h18" />
+  <path d="M6 18v-7" />
+</svg></i>Steward</h3><p>A community of volunteers, bound by a charter that bans engagement tricks. No one holds user data, and a transparency report is published.</p></div><div class="spec"><h3><i class="si"><svg
+  class="lucide lucide-coins"
+  xmlns="http://www.w3.org/2000/svg"
+  width="17" height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" />
+  <path d="M15 6h1v4" />
+  <path d="m6.134 14.768.866-.5 2 3.464" />
+  <circle cx="16" cy="8" r="6" />
+</svg></i>Funding</h3><p>Grants, donations and optional “it worked” tips. No ads, no subscriptions, no selling data.</p></div></div></section>
 <p class="specnote">Planned specifications; details may change before release. Performance figures are release gates: a version that misses them doesn't ship. The full plan, with reasons for each choice, is in the project repository.</p></main>
 <footer><div class="wrap"><div><b>Love</b> · selfsovereigndating.com<br>A self-sovereign, peer-to-peer dating protocol and app.</div>
 <div><a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a> · <a href="specs.html">Tech specs</a> · <a href="https://github.com/selfsovereigndating-project/love/blob/main/paper/love.pdf">Preprint</a> · <a href="map.html">Map</a> · <a href="queer.html">LGBTQ+ at Love</a><br><a href="mailto:info@selfsovereigndating.com">info@selfsovereigndating.com</a><br>Mockups shown are design previews; details may change before release.<br>Icons: Lucide (ISC).</div></div></footer><div class="lb" role="dialog" aria-modal="true" aria-label="Screenshot"><button class="x" aria-label="Close">×</button><button class="nav prev" aria-label="Previous">‹</button><img alt=""><p></p><button class="nav next" aria-label="Next">›</button></div>
-<script src="site.js?v=8aa7afc4"></script></body></html>
+<script src="site.js?v=d4ebc9ae"></script></body></html>
