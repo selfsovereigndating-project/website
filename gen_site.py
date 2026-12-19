@@ -304,6 +304,14 @@ def index():
         f'<div class="cards" style="margin-top:0">{eli}</div>'
         f'<div class="buttons" style="margin-top:26px"><a class="b primary" href="manual.html#ch8">{ic("library", 17)}Read the in-depth chapter, with sources</a></div>'))
 
+    out.append(win("paper", "file-text", "The paper", ["Preprint", "PDF", "Go"],
+        "The whole design, written up for researchers.",
+        "Love is described in a preprint: the problem it solves, how it is built, what it borrows from earlier work, and what it does not yet do. It is written for people who study distributed systems and privacy, and anyone curious can read it.",
+        f'<div style="max-width:760px"><p><b>Love: A Sovereign, Sybil-Resistant Peer-to-Peer Protocol for Online Dating.</b> The Love Protocol contributors, December 2026.</p>'
+        f'<p style="margin-top:12px">In short: dating apps hold very personal data and earn more the longer you stay single. Love removes the company in the middle. Your account lives on your phone, a passport or ID-card check proves you are one real adult without revealing which profile is yours, photos open only within a small daily allowance, and likes and chats are sealed end to end. The paper also compares Love with earlier work, including an earlier academic design for a decentralized dating app, and reports the first lab measurements.</p>'
+        f'<p class="soft" style="margin-top:12px">A preprint is shared before peer review. The parts not yet built or measured are listed in it as limitations.</p>'
+        f'<div class="buttons" style="margin-top:20px"><a class="b primary" href="{PAPER_PDF}">{ic("file-text", 17)}Read the preprint (PDF)</a><a class="b" href="{PAPER_SRC}">{ic("code", 17)}LaTeX source</a></div></div>'))
+
     out.append(win("data", "key-round", "Your data", ["Identity", "Backup", "Go"],
         "Your identity lives on your devices, not in our database.",
         "There is no account on a server to hack, sell or subpoena. You hold the keys, and every way back in is one you set up yourself.",
@@ -329,8 +337,11 @@ def index():
     out.append(FOOTER)
     (ROOT / "index.html").write_text("\n".join(out))
 
+PAPER_PDF = "https://github.com/selfsovereigndating-project/love/blob/main/paper/love.pdf"
+PAPER_SRC = "https://github.com/selfsovereigndating-project/love/blob/main/paper/love.tex"
+
 FOOTER = f'''<footer><div class="wrap"><div><b>Love</b> · {DOMAIN}<br>A self-sovereign, peer-to-peer dating protocol and app.</div>
-<div><a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a> · <a href="specs.html">Tech specs</a> · <a href="map.html">Map</a> · <a href="queer.html">LGBTQ+ at Love</a><br><a href="mailto:info@selfsovereigndating.com">info@selfsovereigndating.com</a><br>Mockups shown are design previews; details may change before release.<br>Icons: Lucide (ISC).</div></div></footer>{SCRIPT}'''
+<div><a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a> · <a href="specs.html">Tech specs</a> · <a href="{PAPER_PDF}">Preprint</a> · <a href="map.html">Map</a> · <a href="queer.html">LGBTQ+ at Love</a><br><a href="mailto:info@selfsovereigndating.com">info@selfsovereigndating.com</a><br>Mockups shown are design previews; details may change before release.<br>Icons: Lucide (ISC).</div></div></footer>{SCRIPT}'''
 
 
 # screens in the User's Guide LGBTQ+ chapter, plus their web counterparts
