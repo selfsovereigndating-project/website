@@ -776,7 +776,7 @@ SPECS = [
   ("Home node and CLI", None, "<p>Headless daemon and CLI on Linux, macOS, Windows, FreeBSD, OpenBSD and NetBSD. Packages for Umbrel, Start9, YunoHost, OpenWrt and NixOS.</p>"),
  ]),
  ("Verification", [
-  ("Documents", None, "<p>Passports and ID cards with an NFC chip (ICAO 9303), read on the phone. Dutch and German documents first.</p>"),
+  ("Documents", None, "<p>Passports and ID cards with an NFC chip (ICAO 9303), read on the phone. Support starts with a first set of issuing countries and grows from there.</p>"),
   ("What is proven", None, "<p>“A real, unique adult (18+)”, in zero knowledge. No name, number, photo or birth date leaves the phone.</p>"),
   ("Unlinkability", None, "<p>The registry stores a document fingerprint bound to an anonymous membership token. A profile proves membership with its own separate fingerprint, so an issuing state can't tell which profile is whose.</p>"),
   ("Time to verify", "≈ 2 min", "<p>Full onboarding: median 4 minutes or less, with at least 90 % completing it unaided, including people over 60.</p>"),
@@ -863,6 +863,8 @@ SPECS = [
  ]),
 ]
 
+SPEC_ICONS = {'Phones': 'smartphone', 'Computers': 'laptop', 'Web': 'globe', 'Home node and CLI': 'server', 'Documents': 'id-card', 'What is proven': 'badge-check', 'Unlinkability': 'unlink', 'Time to verify': 'timer', 'Identity keys': 'key-round', 'Device keys': 'key', 'Encryption': 'lock', 'Proofs and hashes': 'hash', 'Chat': 'message-circle', 'Likes': 'heart', 'Video dates': 'video', 'Push': 'bell', 'Transport': 'zap', 'Connectivity': 'network', 'Overlay': 'waypoints', 'Node roles': 'server-cog', 'Area': 'hexagon', 'Distance shown': 'ruler', 'Profile stubs': 'id-card', 'Expiry': 'calendar-clock', 'Photos': 'camera', 'Films': 'film', 'Locked media': 'lock-keyhole', 'Streaming': 'play', 'Profile unlocks': 'eye', 'Roses': 'flower-2', 'Open conversations': 'messages-square', 'Who decides': 'users', 'Proposals': 'list-checks', 'Change per period': 'sliders-horizontal', 'Periods': 'calendar', 'Quorum': 'percent', 'Ballots': 'vote', 'Cold start': 'rocket', 'Next card': 'gauge', 'Messages and calls': 'phone', 'Battery and data': 'battery-medium', 'Who can act': 'shield', 'On-device protection': 'shield-check', 'Reports': 'flag', 'Labelers': 'tags', 'Standard': 'accessibility', 'Text size': 'type', 'Languages': 'languages', 'Inclusion': 'hand-heart', 'Core': 'cpu', 'App': 'app-window', 'Releases': 'package', 'Distribution': 'download', 'Synthetic identities': 'user-cog', 'Names': 'at-sign', 'Everything else': 'flask-conical', 'Networks': 'refresh-cw', 'Specification': 'file-text', 'Code': 'code', 'Steward': 'landmark', 'Funding': 'coins'}
+
 def specs():
     slug = lambda t: re.sub(r"[^a-z]+", "-", t.lower()).strip("-")
     out = [head("Love: tech specs", "Technical specifications for Love 1.0: platforms, verification, cryptography, network, limits and performance."),
@@ -870,7 +872,8 @@ def specs():
     jump = "".join(f'<a href="#{slug(t)}">{t}</a>' for t, _ in SPECS)
     rows = []
     for t, items in SPECS:
-        body = "".join(f'<div class="spec"><h3>{h}</h3>{f"<span class=v>{v}</span>" if v else ""}{b}</div>' for h, v, b in items)
+        body = "".join(f'<div class="spec"><h3><i class="si">{ic(SPEC_ICONS.get(h, "circle"), 17)}</i>{h}</h3>'
+                       f'{f"<span class=v>{v}</span>" if v else ""}{b}</div>' for h, v, b in items)
         rows.append(f'<section class="srow" id="{slug(t)}"><h2>{t}</h2><div class="body">{body}</div></section>')
     out.append(f'''<main class="specs" id="top"><a class="brand" href="index.html" style="margin:40px 0 0"><img class="logo" src="img/logo.svg" alt="" style="height:36px;width:auto">Love</a>
 <h1>Tech specs</h1><p class="intro">What Love 1.0 is built on and the targets it has to meet before release. These are design targets from the public plan, not measurements yet.</p>

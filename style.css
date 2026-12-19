@@ -295,10 +295,12 @@ ol.notes{padding:0}
 .srow h2{font-size:24px;font-weight:700;letter-spacing:-.01em}
 .srow .body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
 .srow .body.one{grid-template-columns:1fr}
-.spec h3{font-size:16px;margin-bottom:4px}
+.spec h3{font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.spec .si{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--menu);color:var(--accent);flex:none}
 .spec p,.spec li{font-size:15px;color:var(--soft)}
 .spec ul{padding-left:18px}
-.spec .v{font-size:28px;font-weight:800;color:var(--ink);letter-spacing:-.02em;display:block;margin-bottom:2px}
+.spec .v{display:inline-block;font-size:14px;font-weight:700;color:var(--accent);background:var(--menu);border-radius:999px;padding:2px 10px;margin:0 0 6px 40px;font-variant-numeric:tabular-nums}
+.spec p,.spec ul{margin-left:40px}
 .specnote{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:20px;margin-top:10px}
 .sjump{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:20px}
 .sjump a{color:var(--soft);text-decoration:none}.sjump a:hover{color:var(--accent)}
