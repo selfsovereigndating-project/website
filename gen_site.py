@@ -163,7 +163,7 @@ def bar(nav):
     return f'''<aside class="bar" aria-label="Site bar"><div class="bar-head">{ic("heart", 16)}Love<button type="button" class="fold" aria-label="Hide the menu" aria-expanded="true">«</button></div>
 <div class="bar-body"><div class="bar-label">Look</div><div class="themes" role="group" aria-label="Theme">
 <button data-t="light">{ic("sun", 15)}Light</button><button data-t="dark">{ic("moon", 15)}Dark</button><button data-t="night">{ic("sparkles", 15)}Night</button></div>
-<div class="bar-label">Go</div><nav>{links}<a class="rb" href="queer.html"><i class="ring" aria-hidden="true"></i>LGBTQ+ at Love<span></span></a><a href="specs.html">{ic("cpu", 15)}Tech specs<span></span></a><a href="map.html">{ic("map", 15)}Where it's open<span></span></a></nav>
+<div class="bar-label">Go</div><nav>{links}<a class="rb" href="queer.html"><i class="ring" aria-hidden="true"></i>LGBTQ+ at Love<span></span></a><a href="specs.html">{ic("cpu", 15)}Tech specs<span></span></a><a href="index.html#paper">{ic("file-text", 15)}The paper<span></span></a><a href="map.html">{ic("map", 15)}Where it's open<span></span></a></nav>
 <div class="meter"><a href="index.html#pilot">Your area · 312 of 500</a><i><b style="width:62%"></b></i></div></div></aside>'''
 
 SCRIPT = f'''<div class="lb" role="dialog" aria-modal="true" aria-label="Screenshot"><button class="x" aria-label="Close">×</button><button class="nav prev" aria-label="Previous">‹</button><img alt=""><p></p><button class="nav next" aria-label="Next">›</button></div>
