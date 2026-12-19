@@ -29,7 +29,7 @@ S = [
  ("gm-33-onb-ready", "Ready", "Verified in about two minutes.", "Start", 1),
  ("w03-web-onboarding", "Web onboarding", "The web is a linked device of your verified phone.", "Start", 1),
  ("w11-web-verify", "Verify from the web", "Your phone reads the chip; the browser mirrors progress.", "Start", 1),
- ("gm-48-dutch-welcome", "In Dutch", "Every screen ships in Dutch, German and English.", "Start", 1),
+ ("gm-48-dutch-welcome", "In your language", "Every screen is translated, including right-to-left languages.", "Start", 1),
 
  ("m03-deck", "Today's deck", "A small deck a day, with a reason under every card.", "Deck", 2),
  ("w01-web-deck", "Deck on the web", "Same deck, more room. Why this card? is always visible.", "Deck", 2),
@@ -397,7 +397,7 @@ INNOV_ELI5 = [
  ("sliders-horizontal", "The algorithm lives on your phone, and wants you to leave",
   "Who you see is worked out on your own phone, and it tells you why. Nobody earns money when you stay single, so the goal is simple: meet someone good, then delete the app together."),
  ("landmark", "No company, but someone you can hold to account",
-  "A small Dutch foundation signs releases and has rules it can't break: no ads, no selling data, no paid boosts. Anyone can rebuild the app and check it's the real one."),
+  "A small non-profit foundation signs releases and has rules it can't break: no ads, no selling data, no paid boosts. Anyone can rebuild the app and check it's the real one."),
 ]
 
 REFS = {
@@ -435,7 +435,6 @@ REFS = {
  "finkel12": 'Finkel, E. J., Eastwick, P. W., Karney, B. R., Reis, H. T. &amp; Sprecher, S. (2012). Online dating: a critical analysis from the perspective of psychological science. <i>Psychological Science in the Public Interest</i>, 13(1), 3–66. <a href="https://doi.org/10.1177/1529100612436522">doi:10.1177/1529100612436522</a>',
  "atproto": 'Kleppmann, M., et al. (2024). Bluesky and the AT Protocol: usable decentralized social media. <a href="https://arxiv.org/abs/2402.03239">arXiv:2402.03239</a>; labelers: <a href="https://atproto.com">atproto.com</a>',
  "repro": 'Lamb, C. &amp; Zacchiroli, S. (2022). Reproducible builds: increasing the integrity of software supply chains. <i>IEEE Software</i>, 39(2). <a href="https://arxiv.org/abs/2104.06020">arXiv:2104.06020</a>; <a href="https://reproducible-builds.org">reproducible-builds.org</a>',
- "stichting": 'Burgerlijk Wetboek Boek 2, Titel 6 (Stichtingen). Dutch Civil Code. <a href="https://wetten.overheid.nl/BWBR0003045">wetten.overheid.nl</a>',
  "cc0": 'Creative Commons. <i>CC0 1.0 Universal Public Domain Dedication</i>. <a href="https://creativecommons.org/publicdomain/zero/1.0/">creativecommons.org</a>; Open Source Initiative, <i>Zero-Clause BSD</i>. <a href="https://opensource.org/license/0bsd">opensource.org</a>',
  "apple": 'Apple Inc. <i>App Review Guidelines</i>, §1.2 (user-generated content) and §4.3 (spam, saturated categories). <a href="https://developer.apple.com/app-store/review/guidelines/">developer.apple.com</a>',
 }
@@ -444,7 +443,7 @@ REFS = {
 INNOV_BOOK = [
  ("A real adult, proved from your ID chip",
   "<p><b>The problem.</b> A dating network without a company needs another way to keep out bots and fake accounts, the <i>Sybil attack</i> [[douceur]]. Asking for a selfie or an ID scan means someone stores it. Love wants a guarantee that every card belongs to a real, unique adult, without anyone seeing who.</p>"
-  "<p><b>How it works.</b> Every modern passport, and every EU identity card issued since August 2021, carries a contactless chip whose data the issuing state has signed [[icao9303]] [[eu2019]] [[bsi03110]]. Your phone reads the chip over NFC and checks the signature against the state's public certificate. Then it builds a <i>zero-knowledge proof</i> [[gmr89]], a short piece of maths that convinces anyone that “this signed chip exists, its holder is over 18, and here is a one-way fingerprint of the document”, while revealing nothing else. Love uses succinct proof systems of the Groth16 / PLONK family [[groth16]], following open projects that already do this with passports [[zkpassport]].</p>"
+  "<p><b>How it works.</b> Every modern passport, and many national identity cards, carries a contactless chip whose data the issuing state has signed [[icao9303]] [[eu2019]] [[bsi03110]]. Your phone reads the chip over NFC and checks the signature against the state's public certificate. Then it builds a <i>zero-knowledge proof</i> [[gmr89]], a short piece of maths that convinces anyone that “this signed chip exists, its holder is over 18, and here is a one-way fingerprint of the document”, while revealing nothing else. Love uses succinct proof systems of the Groth16 / PLONK family [[groth16]], following open projects that already do this with passports [[zkpassport]].</p>"
   "<p><b>What nobody learns.</b> Your name, number, nationality, photo and exact birthday never leave the phone. The only output is a yes, plus a document fingerprint that stops the same passport from registering twice. This is a form of <i>proof of personhood</i> [[pop]] without a verification company.</p>",
   "Proven parts: ICAO chip signatures (two decades, billions of documents) and audited proof systems. Young part: passport ZK circuits, in production only since about 2024. Love uses the most audited open library and gets its circuits audited again."),
  ("Verified, but unlinkable",
@@ -478,10 +477,10 @@ INNOV_BOOK = [
   "Nothing new to break here: on-device ranking is ordinary software. The innovation is the incentive, written into the foundation's bylaws."),
  ("No company, but accountable",
   "<p><b>The problem.</b> Public domain does not mean nobody is responsible. Someone must sign releases, run push gateways, talk to app stores and warn about malicious copies.</p>"
-  "<p><b>How it works.</b> A small Dutch foundation, a <i>stichting</i> [[stichting]], has no owners and cannot pay out profits. Its bylaws carry the anti-engagement charter. The specification is CC0 and the code 0BSD [[cc0]], so anyone may fork it, and nobody can lock it up.</p>"
+  "<p><b>How it works.</b> A small non-profit foundation has no owners and cannot pay out profits. Its bylaws carry the anti-engagement charter. The specification is CC0 and the code 0BSD [[cc0]], so anyone may fork it, and nobody can lock it up.</p>"
   "<p><b>Is this the real Love?</b> Releases are <i>reproducible</i>: anyone can rebuild the app from the source code and get exactly the same file [[repro]]. Several maintainers must sign each release, and the app checks itself against those signatures.</p>"
-  "<p><b>App stores.</b> Apple lists dating among saturated categories and requires filtering, reporting and blocking for user content [[apple]]. Love brings all of that, and also ships outside the stores: F-Droid, direct download, EU alternative marketplaces and the web.</p>",
-  "Proven parts: the stichting form is decades old; reproducible builds are standard in Debian, Tor and Signal. Risk: funding a volunteer project for the long run, which is why grants are tied to milestones."),
+  "<p><b>App stores.</b> Apple lists dating among saturated categories and requires filtering, reporting and blocking for user content [[apple]]. Love brings all of that, and also ships outside the stores: F-Droid, direct download, alternative app marketplaces where the law allows them, and the web.</p>",
+  "Proven parts: the non-profit foundation is a decades-old legal form; reproducible builds are standard in Debian, Tor and Signal. Risk: funding a volunteer project for the long run, which is why grants are tied to milestones."),
 ]
 
 INNOV_MATURITY = [
@@ -632,7 +631,7 @@ def manual():
         ("Profile paused after graduation", "Within 7 days"), ("Verification slot after delete", "Rests 90 days"),
         ("Changing a limit", "By vote: one per verified person, 6 times a year, at most ±5 % each time, 60 % turnout needed")])
     page(f'<div class="kicker">Quick reference</div><h2>Limits at a glance</h2><table><tr><th>What</th><th>Limit</th></tr>{rows}</table>'
-         '<h3>If something feels wrong</h3><p>Block first, report second. In an emergency, call 112. For support after a crime in the Netherlands, Slachtofferhulp Nederland can help.</p>'
+         '<h3>If something feels wrong</h3><p>Block first, report second. In an emergency, call your local emergency number. Local victim-support services can help after a crime.</p>'
          f'<h3>More</h3><p>Every screen in light, dark and night: {DOMAIN}/#screens<br>LGBTQ+ safety in detail: <a href="queer.html">{DOMAIN}/queer.html</a><br>LGBTQ+ screens: <a href="index.html#screens-lgbtq">{DOMAIN}/#screens-lgbtq</a></p>')
 
     toc = "".join(f'<div class="ch"><a href="#p{chapter_pages[k]}"><b style="color:{COLORS[k-1]}">{k}</b>{t}<span class="num">{chapter_pages[k]}</span></a><small>{s}</small></div>' for k, t, s, _ in CHAPTERS + [(8, "How Love is built", "What is new, how proven each part is, and sources.", None)])
@@ -729,7 +728,7 @@ def queer():
         "Moderation you choose, including by your own community.",
         "There's no central trust-and-safety team that can be pressured to hide queer people. Instead, independent labelers mark scam, harassment and fake cards, and you pick which ones you trust.",
         f'<div class="split">{fig("gw-16-labelers")}<div class="cards" style="grid-template-columns:1fr;margin-top:0">'
-        f'<div class="c"><h3>{ic("users")}Community labelers</h3><p>LGBTQ+ organizations, like a local COC branch, can run a labeler focused on harassment and outing threats. Add or remove any labeler.</p></div>'
+        f'<div class="c"><h3>{ic("users")}Community labelers</h3><p>Local LGBTQ+ organizations can run a labeler focused on harassment and outing threats. Add or remove any labeler.</p></div>'
         f'<div class="c"><h3>{ic("file-check")}Every label is accountable</h3><p>Signed, with a reason, an expiry and an appeal path. Labels hide cards for you only.</p></div>'
         f'<div class="c"><h3>{ic("flag")}Signed reports</h3><p>Messages carry their sender\'s signature, so a moderator can see they weren\'t edited. The moderators you chose see who reported; the reported person is never told.</p></div></div></div>'))
 
@@ -744,7 +743,7 @@ def queer():
     tr = "".join(f"<tr><td>{a}</td>" + "".join(f'<td class="{"no" if v.startswith("no") else "yes"}">{v}</td>' for v in r) + "</tr>" for a, *r in rows)
     out.append(win("who", "eye", "Who sees what", ["Data", "Visibility", "Help"],
         "Who can see what, in one table.",
-        "Under European data law, sexual orientation is special-category data. Love keeps it off any server by not having one, and says exactly what is visible to whom.",
+        "Data-protection laws in many places treat sexual orientation as specially protected data. Love keeps it off any server by not having one, and says exactly what is visible to whom.",
         f'<table class="tbl"><tr><th>What</th><th>Other verified people</th><th>In Discreet mode</th><th>Volunteer nodes</th><th>The foundation</th></tr>{tr}</table>'
         '<p class="soft small" style="margin-top:12px">“Pseudonymous” means a card stub with no name, ID or IP address attached. Likes stay hidden until they\'re mutual. The foundation holds no user data, and will publish a transparency report saying so.</p>'))
 
@@ -759,7 +758,7 @@ def queer():
         "What Love can't protect you from.",
         "No app is perfectly safe, and pretending otherwise is a risk in itself. These are the known limits, from the threat model.",
         f'<table class="tbl"><tr><th>Risk</th><th>What it means for you</th></tr>{lim}</table>'
-        '<p style="margin-top:18px">If you are in danger, contact local emergency services. In the Netherlands, COC Nederland can point you to LGBTQ+ support.</p>'
+        '<p style="margin-top:18px">If you are in danger, contact local emergency services. Local LGBTQ+ organisations can point you to support.</p>'
         f'<div class="buttons" style="margin-top:22px"><a class="b primary" href="index.html#pilot">{ic("map-pin", 17)}Start a pilot in your area</a><a class="b" href="index.html#screens-lgbtq">{ic("layout-grid", 17)}All LGBTQ+ screens</a><a class="b" href="manual.html">{ic("book-open", 17)}User\'s Guide</a></div>'))
 
     out.append(f'''<footer><div class="wrap"><div><b>Love</b> · {DOMAIN}<br><a href="index.html">Home</a> · <a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a></div>
@@ -840,14 +839,14 @@ SPECS = [
  ("Accessibility and languages", [
   ("Standard", "WCAG 2.2 AA", "<p>VoiceOver and TalkBack on every element, buttons for every gesture, reduced motion and a high-contrast theme.</p>"),
   ("Text size", "200 %", "<p>Dynamic Type and font scaling hold their layout at 200 %.</p>"),
-  ("Languages", None, "<p>Dutch, English and German at launch, with full internationalisation and right-to-left layouts from day one.</p>"),
+  ("Languages", None, "<p>Several languages at launch, with full internationalisation and right-to-left layouts from day one.</p>"),
   ("Inclusion", None, "<p>Gender and orientation are open sets. Partner, friends or both; intents and relationship styles said up front.</p>"),
  ]),
  ("Software and releases", [
   ("Core", None, "<p>Memory-safe Rust core with SDKs for other languages. Local store: SQLite with SQLCipher.</p>"),
   ("App", None, "<p>Flutter reference app on iOS, Android, macOS, Windows, Linux and the web, through flutter_rust_bridge.</p>"),
   ("Releases", None, "<p>Reproducible builds, threshold-signed by maintainers, logged publicly, with an in-app “Is this the real Love?” check.</p>"),
-  ("Distribution", None, "<p>App Store and EU alternative marketplaces, Google Play, F-Droid, direct APK, desktop installers and the web app.</p>"),
+  ("Distribution", None, "<p>App Store and alternative app marketplaces, Google Play, F-Droid, direct APK, desktop installers and the web app.</p>"),
  ]),
  ("Testnet", [
   ("Synthetic identities", None, "<p>A separate test network where the app makes up a person on the fly: no ID document, no NFC, no selfie. Two or more apps can match, chat and video-date end to end.</p>"),
