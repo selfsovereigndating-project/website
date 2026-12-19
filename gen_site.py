@@ -158,12 +158,28 @@ def head(title, desc):
 <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css?v={VER}"><script>document.documentElement.dataset.theme=localStorage.getItem("love-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script></head><body>'''
 
-def bar(nav):
-    links = "".join(f'<a href="{h}">{ic(i, 15)}{t}<span>{n}</span></a>' for h, i, t, n in nav)
-    return f'''<aside class="bar" aria-label="Site bar"><div class="bar-head">{ic("heart", 16)}Love<button type="button" class="fold" aria-label="Hide the menu" aria-expanded="true">«</button></div>
-<div class="bar-body"><div class="bar-label">Look</div><div class="themes" role="group" aria-label="Theme">
+GLOBAL_NAV = [
+    ("Love", [("index.html", "house", "Home"), ("index.html#pilot", "map-pin", "Start a pilot"), ("map.html", "map", "Where it's open")]),
+    ("Read more", [("manual.html", "book-open", "User's Guide"), ("queer.html", "rb", "LGBTQ+ at Love"),
+                   ("specs.html", "cpu", "Tech specs"), ("index.html#paper", "file-text", "The paper")]),
+]
+
+def bar(page, nav=()):
+    """Site menu: this page's sections first, then the site-wide links, then the theme switch."""
+    def link(h, i, t, n=""):
+        if i == "rb":
+            return f'<a class="rb" href="{h}"><i class="ring" aria-hidden="true"></i>{t}<span>{n}</span></a>'
+        return f'<a href="{h}">{ic(i, 15)}{t}<span>{n}</span></a>'
+    groups = []
+    if nav:
+        groups.append(f'<div class="bar-label">On this page</div><nav aria-label="On this page">{"".join(link(*x) for x in nav)}</nav>')
+    for label, items in GLOBAL_NAV:
+        items = [x for x in items if x[0] != page]
+        groups.append(f'<div class="bar-label">{label}</div><nav aria-label="{label}">{"".join(link(*x) for x in items)}</nav>')
+    return f'''<aside class="bar" aria-label="Site menu"><div class="bar-head">{ic("heart", 16)}Love<button type="button" class="fold" aria-label="Hide the menu" aria-expanded="true">«</button></div>
+<div class="bar-body">{"".join(groups)}
+<div class="bar-label">Look</div><div class="themes" role="group" aria-label="Theme">
 <button data-t="light">{ic("sun", 15)}Light</button><button data-t="dark">{ic("moon", 15)}Dark</button><button data-t="night">{ic("sparkles", 15)}Night</button></div>
-<div class="bar-label">Go</div><nav>{links}<a class="rb" href="queer.html"><i class="ring" aria-hidden="true"></i>LGBTQ+ at Love<span></span></a><a href="specs.html">{ic("cpu", 15)}Tech specs<span></span></a><a href="index.html#paper">{ic("file-text", 15)}The paper<span></span></a><a href="map.html">{ic("map", 15)}Where it's open<span></span></a></nav>
 <div class="meter"><a href="index.html#pilot">Your area · 312 of 500</a><i><b style="width:62%"></b></i></div></div></aside>'''
 
 SCRIPT = f'''<div class="lb" role="dialog" aria-modal="true" aria-label="Screenshot"><button class="x" aria-label="Close">×</button><button class="nav prev" aria-label="Previous">‹</button><img alt=""><p></p><button class="nav next" aria-label="Next">›</button></div>
@@ -234,11 +250,10 @@ def carousel():
 def index():
     out = [head("Love: dating without a company in the middle",
                 "Love is a self-sovereign, peer-to-peer dating app. Verified real people, no ads, no paid boosts, no company server."),
-           bar([("#top", "house", "Top", ""), ("#about", "info", "In one minute", "1"), ("#how", "list", "How it works", "2"),
-                ("#safety", "shield-check", "Safety", "3"), ("#honest", "heart-handshake", "Honest by design", "4"),
-                ("#hood", "network", "No middle", "5"), ("#new", "sparkles", "What's new", "6"), ("#data", "key-round", "Your data", "7"),
-                ("#screens", "gallery-horizontal", "Closer look", f"{len(S)}"), ("#pilot", "map-pin", "Start a pilot", "8"),
-                ("#faq", "circle-help", "Questions", "9"), ("manual.html", "book-open", "User's Guide", "")])]
+           bar("index.html", [("#top", "arrow-up", "Top"), ("#about", "info", "In one minute"), ("#how", "list", "How it works"),
+                ("#safety", "shield-check", "Safety"), ("#honest", "heart-handshake", "Honest by design"),
+                ("#hood", "network", "No middle"), ("#new", "sparkles", "What's new"), ("#data", "key-round", "Your data"),
+                ("#screens", "gallery-horizontal", "Closer look"), ("#faq", "circle-help", "Questions")])]
     out.append(f'''<header class="hero" id="top"><div class="wrap">
 <a class="brand" href="#top"><img class="logo" src="img/logo.svg" alt="" style="height:36px;width:auto">Love</a>
 <div class="pill"><b>PILOT</b>Opens area by area, wherever enough people want it. iPhone, Android, desktop and web.</div>
@@ -626,7 +641,7 @@ def manual():
                      f'<div class="folio"><span>User\'s Guide to Love</span><span>{toc_n}</span></div></section>')
 
     out = [head("User's Guide to Love", "The complete guide to Love, the self-sovereign dating app."),
-           bar([("index.html", "house", "Home", ""), (f"#p{toc_n}", "list", "Contents", str(toc_n))] +
+           bar("manual.html", [(f"#p{toc_n}", "list", "Contents", str(toc_n))] +
                [(f"#p{chapter_pages[k]}", "bookmark", t, str(chapter_pages[k])) for k, t, *_ in CHAPTERS + [(8, "How Love is built")]]),
            f'''<div class="book-top"><b>{ic("heart", 18)}User's Guide to Love</b><nav><a href="index.html">{DOMAIN}</a>
 </nav></div>
@@ -638,10 +653,10 @@ def manual():
 def queer():
     out = [head("LGBTQ+ at Love: built for queer safety from the protocol up",
                 "How Love handles gender, orientation, relationship styles and safety for LGBTQ+ people, in the app and in the protocol."),
-           bar([("index.html", "house", "Home", ""), ("#gender", "users", "Gender and seeking", "1"), ("#outing", "shield-check", "Verified, not outed", "2"),
-                ("#location", "map-pin", "Location", "3"), ("#discreet", "eye-off", "Discreet mode", "4"), ("#device", "lock", "On your phone", "5"),
-                ("#moderation", "flag", "Moderation", "6"), ("#who", "eye", "Who sees what", "7"), ("#limits", "info", "What we can't do", "8"), ("index.html#screens-lgbtq", "layout-grid", "LGBTQ+ screens", str(len(LGBTQ))),
-                ("index.html#pilot", "map-pin", "Start a pilot", ""), ("manual.html", "book-open", "User's Guide", "")])]
+           bar("queer.html", [("#gender", "users", "Gender and seeking"), ("#outing", "shield-check", "Verified, not outed"),
+                ("#location", "map-pin", "Location"), ("#discreet", "eye-off", "Discreet mode"), ("#device", "lock", "On your phone"),
+                ("#moderation", "flag", "Moderation"), ("#who", "eye", "Who sees what"), ("#limits", "info", "What we can't do"),
+                ("index.html#screens-lgbtq", "layout-grid", "LGBTQ+ screens")])]
     out.append(f'''<header class="hero q" id="top"><div class="wrap">
 <a class="brand" href="index.html"><img class="logo" src="img/logo.svg" alt="" style="height:36px;width:auto">Love</a>
 <div class="pill"><b>GUIDE</b>LGBTQ+ at Love</div>
@@ -851,7 +866,7 @@ SPECS = [
 def specs():
     slug = lambda t: re.sub(r"[^a-z]+", "-", t.lower()).strip("-")
     out = [head("Love: tech specs", "Technical specifications for Love 1.0: platforms, verification, cryptography, network, limits and performance."),
-           bar([("index.html", "house", "Home", ""), ("#top", "cpu", "Top of specs", ""), ("index.html#screens", "gallery-horizontal", "Closer look", ""), ("manual.html", "book-open", "User's Guide", "")])]
+           bar("specs.html")]
     jump = "".join(f'<a href="#{slug(t)}">{t}</a>' for t, _ in SPECS)
     rows = []
     for t, items in SPECS:
@@ -867,7 +882,7 @@ def specs():
 # ------------------------------------------------------------------ map.html (placeholder)
 def mapp():
     out = [head("Love: where it's open", "Map of areas where Love dating pools are open or forming."),
-           bar([("index.html", "house", "Home", ""), ("index.html#pilot", "map-pin", "Start a pilot", ""), ("manual.html", "book-open", "User's Guide", "")])]
+           bar("map.html")]
     out.append(f'''<main class="mapfull"><div class="mapcard"><a class="brand" href="index.html"><img class="logo" src="img/logo.svg" alt="" style="height:32px;width:auto">Love</a>
 <h1>Where Love is open</h1><p>This map will show every Love dating pool: areas that are open, and areas still gathering people. Each phone checks an area's status itself; the map only draws what the network already says.</p>
 <ul class="legend"><li><i class="open"></i>Open</li><li><i class="forming"></i>Forming</li></ul>
