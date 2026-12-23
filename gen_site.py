@@ -897,8 +897,9 @@ def mapp():
 # Newest first. Each post's body is an HTML fragment in src/news/<slug>.html (it may carry its own script).
 NEWS = [
     ("dev-update-2026-12-23", "2026-12-23", "Dev Update 2026-12-23",
-     "How two Love devices reach each other on real networks: every dial connected, but direct paths came only "
-     "from a home router opening a port. Between two devices on mobile data, the relay is the normal path."),
+     "How two Love devices reach each other on real networks: 180 dials over three networks, in both directions. "
+     "Every dial connected; direct paths came reliably only from a home router opening a port. Between two devices "
+     "on mobile data, the relay is the normal path."),
 ]
 
 def post_file(slug): return f"news-{slug}.html"
