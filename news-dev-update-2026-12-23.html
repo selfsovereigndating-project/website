@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Love: Dev Update 2026-12-23</title>
-<meta name="description" content="How two Love devices reach each other on real networks: every dial connected, but direct paths came only from a home router opening a port. Between two devices on mobile data, the relay is the normal path."><link rel="canonical" href="https://selfsovereigndating.com/">
+<meta name="description" content="How two Love devices reach each other on real networks: 180 dials over three networks, in both directions. Every dial connected; direct paths came reliably only from a home router opening a port. Between two devices on mobile data, the relay is the normal path."><link rel="canonical" href="https://selfsovereigndating.com/">
 <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=99befc3e"><script>document.documentElement.dataset.theme=localStorage.getItem("love-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script></head><body>
+<link rel="stylesheet" href="style.css?v=e06f5695"><script>document.documentElement.dataset.theme=localStorage.getItem("love-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script></head><body>
 <aside class="bar" aria-label="Site menu"><div class="bar-head"><svg
   class="lucide lucide-heart"
   xmlns="http://www.w3.org/2000/svg"
@@ -205,40 +205,41 @@
   <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" />
   <rect width="8" height="4" x="10" y="6" rx="1" />
 </svg>News</a> · <time datetime="2026-12-23">2026-12-23</time></div>
-<h1>Dev Update 2026‑12‑23</h1><p class="lead">This week we tested on real networks how two Love devices reach each other. Every dial connected. The direct paths, though, all came from a home router opening a port. Between two devices on mobile data, the relay is the normal path.</p>
+<h1>Dev Update 2026‑12‑23</h1><p class="lead">This week we tested on real networks how two Love devices reach each other: three networks, each pair dialled in both directions, 180 dials in all. Every dial connected. Direct paths came reliably only when a home router opened a port. Between two devices on mobile data, the relay is the normal path.</p>
 
 <h2>What we are deciding</h2>
 <p>Love's network layer has to be built on a peer-to-peer transport. Two candidates are in a spike: <b>iroh</b> and <b>rust-libp2p</b>. A stack passes if it connects devices directly at least 70 % of the time, delivers the first byte in under 2 seconds (p95), and drains less than 1 % of a phone's battery an hour while idle. The lab tests are done. iroh matches rust-libp2p on direct connections there and gets the first byte through in half the time, so it is our provisional pick. Real networks decide the rest.</p>
 
 <h2>How two devices find each other</h2>
-<p>Every device first reaches the relay. The relay introduces the two sides. They then try to talk directly, and if that fails, the relay carries the traffic. We dialled each pair of networks 10 times with three set-ups:</p>
+<p>Every device first reaches the relay. The relay introduces the two sides. They then try to talk directly, and if that fails, the relay carries the traffic. We dialled each pair of networks 10 times in each direction, with three set-ups:</p>
 <ul>
 <li><b>iroh as shipped</b>, which also asks a home router to open a port for it (port mapping);</li>
 <li><b>iroh without port mapping</b>, to see what hole punching does on its own;</li>
 <li><b>libp2p</b>, which relies on hole punching alone.</li>
 </ul>
-<p>The relay ran on a public server of its own. Pick a set-up under each test to replay its dials.</p>
+<p>The relay ran on a public server of its own. Under each pair of networks, pick who dials and a set-up to replay its dials.</p>
 
 <div class="nf" id="nf-tests"></div>
 
-<h2>What the 90 dials show</h2>
+<h2>What the 180 dials show</h2>
 <div class="nf-grid">
-  <div class="nf-fig"><div class="n">90<span>of 90</span></div><div class="mb"><i style="width:100%"></i></div><p>dials connected, direct or through the relay.</p></div>
-  <div class="nf-fig hi"><div class="n">20<span>of 20</span></div><div class="mb"><i style="width:100%"></i></div><p>went direct when iroh asked the home router to open a port.</p></div>
-  <div class="nf-fig"><div class="n">2<span>of 60</span></div><div class="mb"><i style="width:3.3%"></i></div><p>went direct by hole punching alone, without a port opened.</p></div>
-  <div class="nf-fig"><div class="n">0<span>of 30</span></div><div class="mb"><i style="width:0"></i></div><p>went direct between two devices on mobile data.</p></div>
+  <div class="nf-fig"><div class="n">180<span>of 180</span></div><div class="mb"><i style="width:100%"></i></div><p>dials connected, direct or through the relay.</p></div>
+  <div class="nf-fig hi"><div class="n">40<span>of 40</span></div><div class="mb"><i style="width:100%"></i></div><p>went direct when iroh asked the home router to open a port.</p></div>
+  <div class="nf-fig"><div class="n">13<span>of 120</span></div><div class="mb"><i style="width:10.8%"></i></div><p>went direct by hole punching alone, all of them with iroh; libp2p got 0 of 60.</p></div>
+  <div class="nf-fig"><div class="n">1<span>of 60</span></div><div class="mb"><i style="width:1.7%"></i></div><p>went direct between two devices on mobile data.</p></div>
 </div>
 
 <h2>What it means for Love</h2>
 <ul>
-<li><b>Port mapping is a first-class path.</b> With a home router involved, asking it for a port took iroh from 0 or 2 direct dials in 10 to 10 in 10. The connectivity ladder in Love's network plan already treats it that way.</li>
-<li><b>Hole punching was much weaker than in the lab.</b> All four networks map ports in a way the lab punched through 10 times in 10. Out here it worked 2 times in 60. Real routers and carriers filter or time differently from lab ones.</li>
-<li><b>For two phones on mobile data, the relay is the normal path.</b> That matches the design we planned as a fallback: connect through a relay at once, and move to a direct path when one forms. In the lab, iroh already behaves that way.</li>
+<li><b>Port mapping is a first-class path.</b> Whenever a home network was involved, iroh as shipped went direct: 40 times in 40. The connectivity ladder in Love's network plan already treats it that way.</li>
+<li><b>Who dials first matters.</b> Between mobile network 1 and home, iroh's hole punching went direct 10 times in 10 when home dialled, and 2 times in 10 the other way: same networks, same routers. With mobile network 2, dialling from home did not help, so each carrier's own behaviour matters too.</li>
+<li><b>Hole punching was much weaker than in the lab.</b> All four networks map ports in a way the lab punched through 10 times in 10. Out here it worked 13 times in 120. libp2p attempted it every time and never got through.</li>
+<li><b>For two phones on mobile data, the relay is the normal path.</b> One dial in 60 went direct. That matches the design we planned as a fallback: connect through a relay at once, and move to a direct path when one forms. In the lab, iroh already behaves that way.</li>
 </ul>
 
 <h2>Still to do</h2>
 <ul>
-<li><b>More networks.</b> These are 3 of the 20 network pairs the method calls for. Campus, hotel and corporate Wi-Fi, more mobile carriers and more home routers are still missing. Each needs a volunteer on that network; the test script now runs each side with one command.</li>
+<li><b>More networks.</b> These are 3 of the 20 networks the method calls for. Campus, hotel and corporate Wi-Fi, more mobile carriers and more home routers are still missing. Each needs a volunteer on that network; the test script now runs each side with one command.</li>
 <li><b>Battery.</b> Idle drain still has to be measured on reference phones in the device lab.</li>
 <li><b>The decision.</b> The choice of iroh stays provisional until both are in.</li>
 </ul>
@@ -272,40 +273,44 @@ const node={
 };
 
 const V=['iroh as shipped','iroh without port mapping','libp2p'];
+const N={home:['server','Home server','home','Home router'],m1:['laptop','Laptop','mobile','Mobile network 1'],m2:['laptop','Laptop','mobile','Mobile network 2']};
+const S={home:'Home',m1:'Mobile 1',m2:'Mobile 2'};
+const W={home:'the home server (behind a home router)',m1:'a laptop on a phone’s mobile data (mobile network 1)',m2:'a laptop on a phone’s mobile data (mobile network 2)'};
 const T=[
- {id:'mobile-home',h:'Mobile network 1 → Home',d:'A laptop on a phone’s mobile data calls a server at home, behind a home router.',
-  L:['laptop','Laptop','mobile','Mobile network 1'],R:['server','Home server','home','Home router'],r:[10,2,0],
-  n:['The home router opened a port when iroh asked, so every dial went straight through.','With no port opened, hole punching got through twice; the relay carried the other 8 dials.','Hole punching never got through; the relay carried all 10 dials.']},
- {id:'mobile-mobile',h:'Mobile network 1 → Mobile network 2',d:'Two laptops, each on a phone’s mobile data, on two different mobile networks.',
-  L:['laptop','Laptop','mobile','Mobile network 1'],R:['laptop','Laptop','mobile','Mobile network 2'],r:[0,0,0],
-  n:['There is no home router to ask for a port, and neither mobile network lets an outside device in: every dial went through the relay.','Hole punching found no way in on either side: every dial went through the relay.','Hole punching found no way in on either side: every dial went through the relay.']},
- {id:'home-mobile',h:'Home → Mobile network 2',d:'The home server calls a laptop on a phone’s mobile data.',
-  L:['server','Home server','home','Home router'],R:['laptop','Laptop','mobile','Mobile network 2'],r:[10,0,0],
-  n:['The home router opened a port when iroh asked, so the two sides connected directly every time.','With no port opened, hole punching failed every time; the relay carried all 10 dials.','Hole punching failed every time; the relay carried all 10 dials.']}
+ {id:'mobile-home',h:'Mobile network 1 and home',A:'m1',B:'home',d:[
+  {r:[10,2,0],n:['The home router opened a port when iroh asked, so every dial went straight through.','With no port opened, hole punching got through twice; the relay carried the other 8 dials.','Hole punching never got through; the relay carried all 10 dials.']},
+  {r:[10,10,0],n:['The home router opened a port when iroh asked, so every dial went straight through.','Dialling from home, hole punching went direct every time: 10 of 10, against 2 of 10 the other way. Only who dials first changed.','libp2p attempted hole punching every time and never got through; the relay carried all 10 dials.']}]},
+ {id:'mobile-mobile',h:'Mobile network 1 and mobile network 2',A:'m1',B:'m2',d:[
+  {r:[0,0,0],n:['There is no home router to ask for a port, and neither mobile network lets an outside device in: every dial went through the relay.','Hole punching found no way in on either side: every dial went through the relay.','Hole punching found no way in on either side: every dial went through the relay.']},
+  {r:[0,1,0],n:['There is no home router to ask for a port: every dial went through the relay.','Hole punching got through once; the relay carried the other 9 dials. It is the only direct path between two mobile networks in 60 dials.','Hole punching never got through: every dial went through the relay.']}]},
+ {id:'home-mobile',h:'Home and mobile network 2',A:'home',B:'m2',d:[
+  {r:[10,0,0],n:['The home router opened a port when iroh asked, so the two sides connected directly every time.','With no port opened, hole punching failed every time; the relay carried all 10 dials.','Hole punching failed every time; the relay carried all 10 dials.']},
+  {r:[10,0,0],n:['The home router opened a port when iroh asked, so every dial went straight through.','With no port opened, hole punching failed every time, in this direction too; the relay carried all 10 dials.','Hole punching failed every time; the relay carried all 10 dials.']}]}
 ];
 
 const Lp=[0,9],Rp=[9,0],Ld=[0,15.5],Rd=[15.5,0],Cn=[9,9],O=[0,0];
-const svgFor=t=>{
+const svgFor=(L,R)=>{
   const s=[cab('c-segL',[Ld,Lp]),cab('c-relL',[Lp,O]),cab('c-segR',[Rd,Rp]),cab('c-relR',[Rp,O]),cab('c-dir',[Lp,Cn,Rp]),`<path class="probe" d="${pathD([Lp,Cn,Rp])}"/>`];
   const [rx,ry]=P(0,0,.9);
   s.push(cb(0,0,0,5.8,5.8,.3)+cb(0,0,.3,4.8,4.8,.6)+`<polygon class="ring" points="${pts([[-2.7,-2.7,.9],[2.7,-2.7,.9],[2.7,2.7,.9],[-2.7,2.7,.9]])}"/>`+`<text class="rl" transform="matrix(.866 .5 -.866 .5 ${rx} ${ry})">Relay</text>`);
-  s.push(node[t.L[2]](...Lp,'fr'),node[t.R[2]](...Rp,'fl'),dev[t.L[0]](...Ld),dev[t.R[0]](...Rd));
+  s.push(node[L[2]](...Lp,'fr'),node[R[2]](...Rp,'fl'),dev[L[0]](...Ld),dev[R[0]](...Rd));
   const c=P(...Cn);
   s.push(`<g class="x"><line x1="${c[0]-9}" y1="${c[1]-9}" x2="${c[0]+9}" y2="${c[1]+9}"/><line x1="${c[0]+9}" y1="${c[1]-9}" x2="${c[0]-9}" y2="${c[1]+9}"/></g>`);
   s.push(txt(c,34,'no direct path','xl'),txt(c,34,'direct path','dl'));
-  for(const [p,q,dp] of [[Ld,t.L,Lp],[Rd,t.R,Rp]]){
+  for(const [p,q,dp,lab] of [[Ld,L,Lp,'dials'],[Rd,R,Rp,'answers']]){
     const n=P(...dp),nx=[n[0]+(dp===Lp?-26:26),n[1]];
-    s.push(txt(P(...p),70,q[1],'lab'),txt(nx,-74,q[3],'sub'));
+    s.push(txt(P(...p),70,q[1],'lab'),txt(P(...p),94,lab,'role'),txt(nx,-74,q[3],'sub'));
     if(q[2]==='home')s.push(txt(nx,-98,'Port opened','po'));
   }
-  return `<svg viewBox="-372 -100 744 352" role="img" aria-label="${t.L[1]} on ${t.L[3]} and ${t.R[1]} on ${t.R[3]}, both linked to a central relay, with a direct cable between them">${s.join('')}</svg>`;
+  return `<svg viewBox="-372 -100 744 372" role="img" aria-label="${L[1]} on ${L[3]} dials ${R[1]} on ${R[3]}; both link to a central relay, with a direct cable between them">${s.join('')}</svg>`;
 };
 
 const root=document.getElementById('nf-tests');
 root.innerHTML=T.map(t=>`<section class="nf-test" id="${t.id}">
- <div class="hd"><h3>${t.h}</h3><p class="soft">${t.d}</p>
-  <div class="nf-tabs" role="group" aria-label="Set-up">${V.map((n,k)=>`<button type="button" id="${t.id}-v${k}" data-k="${k}" aria-pressed="${k===0}">${n}<small>${t.r[k]} of 10 direct</small></button>`).join('')}</div></div>
- <figure class="fig">${svgFor(t)}<figcaption class="status"></figcaption></figure>
+ <div class="hd"><h3>${t.h}</h3><p class="soft desc"></p>
+  <div class="nf-tabs dirs" role="group" aria-label="Who dials">${[[t.A,t.B],[t.B,t.A]].map(([a,b],k)=>`<button type="button" id="${t.id}-d${k}" data-d="${k}">${S[a]} → ${S[b]}<small>${S[a].toLowerCase()} dials</small></button>`).join('')}</div>
+  <div class="nf-tabs sets" role="group" aria-label="Set-up">${V.map((n,k)=>`<button type="button" id="${t.id}-v${k}" data-k="${k}">${n}<small></small></button>`).join('')}</div></div>
+ <figure class="fig"><div class="pic"></div><figcaption class="status"></figcaption></figure>
  <div class="info"><p class="count"><b class="num"></b><span>of 10 dials went direct</span></p><p class="note"></p>
   <div class="dots" aria-hidden="true">${'<span class="dot"></span>'.repeat(10)}</div><p class="tally"></p></div>
 </section>`).join('');
@@ -315,8 +320,8 @@ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tog=(e,k,b)=>e&&e.classList.toggle(k,b);
 
 const apply=p=>{
-  const t=p.t,q=k=>p.el.querySelector(k),sc=t.r[p.v],s=p.s,ok=p.i<sc;
-  const port=p.v===0&&(t.L[2]==='home'||t.R[2]==='home');
+  const q=k=>p.el.querySelector(k),sc=p.r[p.v],s=p.s,ok=p.i<sc;
+  const port=p.v===0&&(p.L[2]==='home'||p.R[2]==='home');
   tog(q('.c-segL'),'on',true);
   tog(q('.c-relL'),'on',s<3||!ok);
   tog(q('.c-segR'),'on',s>=1);tog(q('.c-segR'),'rev',s===3);
@@ -327,19 +332,23 @@ const apply=p=>{
   tog(q('.door'),'open',port&&s>=2);tog(q('.po'),'show',port&&s>=2);
   tog(q('.x'),'show',s===3&&!ok);tog(q('.xl'),'show',s===3&&!ok);tog(q('.dl'),'show',s===3&&ok);
   q('.status').textContent=[
-    `The ${t.L[1].toLowerCase()} on the left checks in with the relay`,
-    `The ${t.R[1].toLowerCase()} on the right checks in; the relay introduces the two`,
+    `The ${p.L[1].toLowerCase()} that dials checks in with the relay`,
+    `The ${p.R[1].toLowerCase()} checks in; the relay introduces the two`,
     port?'They try a direct path; the home router opens a port':'They try a direct path by hole punching',
     ok?(port?'Direct through the opened port: data skips the relay':'Hole punching worked: data skips the relay'):'No direct path: the relay carries the data'][s];
   p.el.querySelectorAll('.dot').forEach((d,i)=>{d.classList.toggle('d',i<sc);d.classList.toggle('cur',i===p.i)});
 };
 
-const setV=(p,v)=>{
-  clearTimeout(p.tm);p.v=v;
-  const t=p.t,sc=t.r[v];
-  p.el.querySelectorAll('.nf-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===v)));
+const set=(p,d,v)=>{
+  clearTimeout(p.tm);
+  const t=p.t,[a,b]=d?[t.B,t.A]:[t.A,t.B];
+  if(d!==p.d){p.d=d;p.L=N[a];p.R=N[b];p.el.querySelector('.pic').innerHTML=svgFor(p.L,p.R);
+    p.el.querySelector('.desc').textContent=W[a][0].toUpperCase()+W[a].slice(1)+' calls '+W[b]+'.';}
+  p.v=v;p.r=t.d[d].r;const sc=p.r[v];
+  p.el.querySelectorAll('.dirs button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.d===d)));
+  p.el.querySelectorAll('.sets button').forEach(x=>{x.setAttribute('aria-pressed',String(+x.dataset.k===v));x.querySelector('small').textContent=`${p.r[+x.dataset.k]} of 10 direct`});
   p.el.querySelector('.num').textContent=sc;
-  p.el.querySelector('.note').textContent=t.n[v];
+  p.el.querySelector('.note').textContent=t.d[d].n[v];
   p.el.querySelector('.tally').textContent=`${sc} direct, ${10-sc} through the relay`;
   if(still){p.s=3;p.i=sc>=5?0:9;apply(p);return}
   p.s=0;p.i=0;apply(p);
@@ -348,9 +357,10 @@ const setV=(p,v)=>{
 };
 
 for(const t of T){
-  const p={t,el:document.getElementById(t.id),v:0,s:0,i:0,tm:0};
-  p.el.querySelector('.nf-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setV(p,+b.dataset.k)});
-  setV(p,0);
+  const p={t,el:document.getElementById(t.id),d:-1,v:0,s:0,i:0,tm:0};
+  p.el.querySelector('.dirs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(p,+b.dataset.d,p.v)});
+  p.el.querySelector('.sets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(p,p.d,+b.dataset.k)});
+  set(p,0,0);
 }
 const h=location.hash.slice(1);if(h&&T.some(t=>t.id===h))document.getElementById(h).scrollIntoView();
 }
@@ -358,4 +368,4 @@ const h=location.hash.slice(1);if(h&&T.some(t=>t.id===h))document.getElementById
 </main>
 <footer><div class="wrap"><div><b>Love</b> · selfsovereigndating.com<br>A self-sovereign, peer-to-peer dating protocol and app.</div>
 <div><a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a> · <a href="specs.html">Tech specs</a> · <a href="news.html">News</a> · <a href="https://github.com/selfsovereigndating-project/love/blob/main/paper/love.pdf">Preprint</a> · <a href="map.html">Map</a> · <a href="queer.html">LGBTQ+ at Love</a><br><a href="mailto:info@selfsovereigndating.com">info@selfsovereigndating.com</a><br>Mockups shown are design previews; details may change before release.<br>Icons: Lucide (ISC).</div></div></footer><div class="lb" role="dialog" aria-modal="true" aria-label="Screenshot"><button class="x" aria-label="Close">×</button><button class="nav prev" aria-label="Previous">‹</button><img alt=""><p></p><button class="nav next" aria-label="Next">›</button></div>
-<script src="site.js?v=99befc3e"></script></body></html>
+<script src="site.js?v=e06f5695"></script></body></html>
