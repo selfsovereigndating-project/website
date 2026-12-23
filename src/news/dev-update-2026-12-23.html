@@ -1,0 +1,150 @@
+<p class="lead">This week we tested on real networks how two Love devices reach each other. Every dial connected. The direct paths, though, all came from a home router opening a port. Between two devices on mobile data, the relay is the normal path.</p>
+
+<h2>What we are deciding</h2>
+<p>Love's network layer has to be built on a peer-to-peer transport. Two candidates are in a spike: <b>iroh</b> and <b>rust-libp2p</b>. A stack passes if it connects devices directly at least 70 % of the time, delivers the first byte in under 2 seconds (p95), and drains less than 1 % of a phone's battery an hour while idle. The lab tests are done. iroh matches rust-libp2p on direct connections there and gets the first byte through in half the time, so it is our provisional pick. Real networks decide the rest.</p>
+
+<h2>How two devices find each other</h2>
+<p>Every device first reaches the relay. The relay introduces the two sides. They then try to talk directly, and if that fails, the relay carries the traffic. We dialled each pair of networks 10 times with three set-ups:</p>
+<ul>
+<li><b>iroh as shipped</b>, which also asks a home router to open a port for it (port mapping);</li>
+<li><b>iroh without port mapping</b>, to see what hole punching does on its own;</li>
+<li><b>libp2p</b>, which relies on hole punching alone.</li>
+</ul>
+<p>The relay ran on a public server of its own. Pick a set-up under each test to replay its dials.</p>
+
+<div class="nf" id="nf-tests"></div>
+
+<h2>What the 90 dials show</h2>
+<div class="nf-grid">
+  <div class="nf-fig"><div class="n">90<span>of 90</span></div><div class="mb"><i style="width:100%"></i></div><p>dials connected, direct or through the relay.</p></div>
+  <div class="nf-fig hi"><div class="n">20<span>of 20</span></div><div class="mb"><i style="width:100%"></i></div><p>went direct when iroh asked the home router to open a port.</p></div>
+  <div class="nf-fig"><div class="n">2<span>of 60</span></div><div class="mb"><i style="width:3.3%"></i></div><p>went direct by hole punching alone, without a port opened.</p></div>
+  <div class="nf-fig"><div class="n">0<span>of 30</span></div><div class="mb"><i style="width:0"></i></div><p>went direct between two devices on mobile data.</p></div>
+</div>
+
+<h2>What it means for Love</h2>
+<ul>
+<li><b>Port mapping is a first-class path.</b> With a home router involved, asking it for a port took iroh from 0 or 2 direct dials in 10 to 10 in 10. The connectivity ladder in Love's network plan already treats it that way.</li>
+<li><b>Hole punching was much weaker than in the lab.</b> All four networks map ports in a way the lab punched through 10 times in 10. Out here it worked 2 times in 60. Real routers and carriers filter or time differently from lab ones.</li>
+<li><b>For two phones on mobile data, the relay is the normal path.</b> That matches the design we planned as a fallback: connect through a relay at once, and move to a direct path when one forms. In the lab, iroh already behaves that way.</li>
+</ul>
+
+<h2>Still to do</h2>
+<ul>
+<li><b>More networks.</b> These are 3 of the 20 network pairs the method calls for. Campus, hotel and corporate Wi-Fi, more mobile carriers and more home routers are still missing. Each needs a volunteer on that network; the test script now runs each side with one command.</li>
+<li><b>Battery.</b> Idle drain still has to be measured on reference phones in the device lab.</li>
+<li><b>The decision.</b> The choice of iroh stays provisional until both are in.</li>
+</ul>
+<p class="soft">The full report, with times to first byte and how each network maps ports, is in the project repository: <a href="https://github.com/selfsovereigndating-project/love/blob/main/docs/spikes/spk1-transport.md">spike P0.SPK.1, rust-libp2p or iroh?</a></p>
+
+<script>
+{
+const K=22,C=.866;
+const P=(x,y,z=0)=>[+((x-y)*K*C).toFixed(1),+((x+y)*K/2-z*K).toFixed(1)];
+const pts=a=>a.map(p=>P(...p).join(',')).join(' ');
+const poly=(a,k)=>`<polygon class="${k}" points="${pts(a)}"/>`;
+const box=(x0,y0,z0,w,d,h)=>{const z1=z0+h,X=x0+w,Y=y0+d;return `<g class="bx">${poly([[x0,Y,z1],[X,Y,z1],[X,Y,z0],[x0,Y,z0]],'fl')}${poly([[X,y0,z1],[X,Y,z1],[X,Y,z0],[X,y0,z0]],'fr')}${poly([[x0,y0,z1],[X,y0,z1],[X,Y,z1],[x0,Y,z1]],'ft')}</g>`};
+const cb=(x,y,z,w,d,h)=>box(x-w/2,y-d/2,z,w,d,h);
+const shd=(x,y,w,d)=>poly([[x-w/2+.5,y-d/2+.5],[x+w/2+.5,y-d/2+.5],[x+w/2+.5,y+d/2+.5],[x-w/2+.5,y+d/2+.5]],'shd');
+const ln=(a,b,k='ln')=>{const p=P(...a),q=P(...b);return `<line class="${k}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`};
+const dot=(a,r,k)=>{const p=P(...a);return `<circle class="${k}" cx="${p[0]}" cy="${p[1]}" r="${r}"/>`};
+const pathD=a=>'M'+a.map(p=>P(p[0],p[1]).join(' ')).join(' L');
+const cab=(k,a)=>{const d=pathD(a);return `<g class="cab ${k}"><path class="k1" d="${d}"/><path class="k2" d="${d}"/><path class="k3" d="${d}"/><path class="flow" d="${d}"/></g>`};
+const txt=(p,dy,s,k)=>`<text class="${k}" x="${p[0]}" y="${p[1]+dy}">${s}</text>`;
+const sig=(x,y,z)=>{const [a,b]=P(x,y,z);return `<path class="sig" d="M${a-7} ${b-7}Q${a-12} ${b} ${a-7} ${b+7}M${a+7} ${b-7}Q${a+12} ${b} ${a+7} ${b+7}M${a-12} ${b-12}Q${a-20} ${b} ${a-12} ${b+12}M${a+12} ${b-12}Q${a+20} ${b} ${a+12} ${b+12}"/>`};
+
+const dev={
+  server:(x,y)=>shd(x,y,3,3)+cb(x,y,0,3,3,3.4)+[.9,1.7,2.5].map(z=>ln([x-1.1,y+1.5,z],[x+.5,y+1.5,z])).join('')+dot([x+1,y+1.5,2.5],3,'led')+dot([x+1,y+1.5,1.7],3,'led'),
+  laptop:(x,y)=>{const b=y-1.5;return shd(x,y,4.2,3)+cb(x,y,0,4.2,3,.25)+poly([[x-1.7,y-1.1,.25],[x+1.7,y-1.1,.25],[x+1.7,y+.2,.25],[x-1.7,y+.2,.25]],'kb')+poly([[x-.6,y+.5,.25],[x+.6,y+.5,.25],[x+.6,y+1.2,.25],[x-.6,y+1.2,.25]],'kb')+'<g class="bx">'+poly([[x-2.1,b,.25],[x+2.1,b,.25],[x+2.1,b,3.1],[x-2.1,b,3.1]],'fl')+'</g>'+poly([[x-1.85,b,.5],[x+1.85,b,.5],[x+1.85,b,2.85],[x-1.85,b,2.85]],'scr')}
+};
+const node={
+  home:(x,y,face)=>{const X=x+1.3,Y=y+.9;const door=face==='fr'?[[X,y-.45,.15],[X,y+.45,.15],[X,y+.45,.62],[X,y-.45,.62]]:[[x-.45,Y,.15],[x+.45,Y,.15],[x+.45,Y,.62],[x-.45,Y,.62]];
+    return shd(x,y,2.6,1.8)+cb(x,y,0,2.6,1.8,.8)+poly(door,'door')+ln([x-.9,y-.6,.8],[x-.9,y-.6,2.1],'ant')+ln([x+.9,y-.6,.8],[x+.9,y-.6,2.1],'ant')+dot([x-.9,y-.6,2.1],2.6,'tip')+dot([x+.9,y-.6,2.1],2.6,'tip')},
+  /* a phone sharing its mobile data (hotspot) */
+  mobile:(x,y)=>shd(x,y,2.2,3.8)+cb(x,y,0,2.2,3.8,.35)+poly([[x-.8,y-1.55,.35],[x+.8,y-1.55,.35],[x+.8,y+1.15,.35],[x-.8,y+1.15,.35]],'scr')+dot([x,y+1.55,.35],2.4,'btn')+sig(x,y,1.6)
+};
+
+const V=['iroh as shipped','iroh without port mapping','libp2p'];
+const T=[
+ {id:'mobile-home',h:'Mobile network 1 → Home',d:'A laptop on a phone’s mobile data calls a server at home, behind a home router.',
+  L:['laptop','Laptop','mobile','Mobile network 1'],R:['server','Home server','home','Home router'],r:[10,2,0],
+  n:['The home router opened a port when iroh asked, so every dial went straight through.','With no port opened, hole punching got through twice; the relay carried the other 8 dials.','Hole punching never got through; the relay carried all 10 dials.']},
+ {id:'mobile-mobile',h:'Mobile network 1 → Mobile network 2',d:'Two laptops, each on a phone’s mobile data, on two different mobile networks.',
+  L:['laptop','Laptop','mobile','Mobile network 1'],R:['laptop','Laptop','mobile','Mobile network 2'],r:[0,0,0],
+  n:['There is no home router to ask for a port, and neither mobile network lets an outside device in: every dial went through the relay.','Hole punching found no way in on either side: every dial went through the relay.','Hole punching found no way in on either side: every dial went through the relay.']},
+ {id:'home-mobile',h:'Home → Mobile network 2',d:'The home server calls a laptop on a phone’s mobile data.',
+  L:['server','Home server','home','Home router'],R:['laptop','Laptop','mobile','Mobile network 2'],r:[10,0,0],
+  n:['The home router opened a port when iroh asked, so the two sides connected directly every time.','With no port opened, hole punching failed every time; the relay carried all 10 dials.','Hole punching failed every time; the relay carried all 10 dials.']}
+];
+
+const Lp=[0,9],Rp=[9,0],Ld=[0,15.5],Rd=[15.5,0],Cn=[9,9],O=[0,0];
+const svgFor=t=>{
+  const s=[cab('c-segL',[Ld,Lp]),cab('c-relL',[Lp,O]),cab('c-segR',[Rd,Rp]),cab('c-relR',[Rp,O]),cab('c-dir',[Lp,Cn,Rp]),`<path class="probe" d="${pathD([Lp,Cn,Rp])}"/>`];
+  const [rx,ry]=P(0,0,.9);
+  s.push(cb(0,0,0,5.8,5.8,.3)+cb(0,0,.3,4.8,4.8,.6)+`<polygon class="ring" points="${pts([[-2.7,-2.7,.9],[2.7,-2.7,.9],[2.7,2.7,.9],[-2.7,2.7,.9]])}"/>`+`<text class="rl" transform="matrix(.866 .5 -.866 .5 ${rx} ${ry})">Relay</text>`);
+  s.push(node[t.L[2]](...Lp,'fr'),node[t.R[2]](...Rp,'fl'),dev[t.L[0]](...Ld),dev[t.R[0]](...Rd));
+  const c=P(...Cn);
+  s.push(`<g class="x"><line x1="${c[0]-9}" y1="${c[1]-9}" x2="${c[0]+9}" y2="${c[1]+9}"/><line x1="${c[0]+9}" y1="${c[1]-9}" x2="${c[0]-9}" y2="${c[1]+9}"/></g>`);
+  s.push(txt(c,34,'no direct path','xl'),txt(c,34,'direct path','dl'));
+  for(const [p,q,dp] of [[Ld,t.L,Lp],[Rd,t.R,Rp]]){
+    const n=P(...dp),nx=[n[0]+(dp===Lp?-26:26),n[1]];
+    s.push(txt(P(...p),70,q[1],'lab'),txt(nx,-74,q[3],'sub'));
+    if(q[2]==='home')s.push(txt(nx,-98,'Port opened','po'));
+  }
+  return `<svg viewBox="-372 -100 744 352" role="img" aria-label="${t.L[1]} on ${t.L[3]} and ${t.R[1]} on ${t.R[3]}, both linked to a central relay, with a direct cable between them">${s.join('')}</svg>`;
+};
+
+const root=document.getElementById('nf-tests');
+root.innerHTML=T.map(t=>`<section class="nf-test" id="${t.id}">
+ <div class="hd"><h3>${t.h}</h3><p class="soft">${t.d}</p>
+  <div class="nf-tabs" role="group" aria-label="Set-up">${V.map((n,k)=>`<button type="button" id="${t.id}-v${k}" data-k="${k}" aria-pressed="${k===0}">${n}<small>${t.r[k]} of 10 direct</small></button>`).join('')}</div></div>
+ <figure class="fig">${svgFor(t)}<figcaption class="status"></figcaption></figure>
+ <div class="info"><p class="count"><b class="num"></b><span>of 10 dials went direct</span></p><p class="note"></p>
+  <div class="dots" aria-hidden="true">${'<span class="dot"></span>'.repeat(10)}</div><p class="tally"></p></div>
+</section>`).join('');
+
+const D=[1400,1500,1900,3300];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tog=(e,k,b)=>e&&e.classList.toggle(k,b);
+
+const apply=p=>{
+  const t=p.t,q=k=>p.el.querySelector(k),sc=t.r[p.v],s=p.s,ok=p.i<sc;
+  const port=p.v===0&&(t.L[2]==='home'||t.R[2]==='home');
+  tog(q('.c-segL'),'on',true);
+  tog(q('.c-relL'),'on',s<3||!ok);
+  tog(q('.c-segR'),'on',s>=1);tog(q('.c-segR'),'rev',s===3);
+  tog(q('.c-relR'),'on',s===1||s===2||(s===3&&!ok));tog(q('.c-relR'),'rev',s===3);
+  tog(q('.c-dir'),'try',s===2);tog(q('.c-dir'),'on',s===3&&ok);
+  tog(q('.probe'),'on',s===2);
+  tog(q('.ring'),'show',s===1);
+  tog(q('.door'),'open',port&&s>=2);tog(q('.po'),'show',port&&s>=2);
+  tog(q('.x'),'show',s===3&&!ok);tog(q('.xl'),'show',s===3&&!ok);tog(q('.dl'),'show',s===3&&ok);
+  q('.status').textContent=[
+    `The ${t.L[1].toLowerCase()} on the left checks in with the relay`,
+    `The ${t.R[1].toLowerCase()} on the right checks in; the relay introduces the two`,
+    port?'They try a direct path; the home router opens a port':'They try a direct path by hole punching',
+    ok?(port?'Direct through the opened port: data skips the relay':'Hole punching worked: data skips the relay'):'No direct path: the relay carries the data'][s];
+  p.el.querySelectorAll('.dot').forEach((d,i)=>{d.classList.toggle('d',i<sc);d.classList.toggle('cur',i===p.i)});
+};
+
+const setV=(p,v)=>{
+  clearTimeout(p.tm);p.v=v;
+  const t=p.t,sc=t.r[v];
+  p.el.querySelectorAll('.nf-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===v)));
+  p.el.querySelector('.num').textContent=sc;
+  p.el.querySelector('.note').textContent=t.n[v];
+  p.el.querySelector('.tally').textContent=`${sc} direct, ${10-sc} through the relay`;
+  if(still){p.s=3;p.i=sc>=5?0:9;apply(p);return}
+  p.s=0;p.i=0;apply(p);
+  const tick=()=>{p.s=(p.s+1)%4;if(p.s===0)p.i=(p.i+1)%10;apply(p);p.tm=setTimeout(tick,D[p.s])};
+  p.tm=setTimeout(tick,D[0]);
+};
+
+for(const t of T){
+  const p={t,el:document.getElementById(t.id),v:0,s:0,i:0,tm:0};
+  p.el.querySelector('.nf-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setV(p,+b.dataset.k)});
+  setV(p,0);
+}
+const h=location.hash.slice(1);if(h&&T.some(t=>t.id===h))document.getElementById(h).scrollIntoView();
+}
+</script>

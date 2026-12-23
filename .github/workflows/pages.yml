@@ -24,7 +24,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir -p public
-          cp index.html manual.html queer.html specs.html map.html style.css site.js CNAME public/
+          cp index.html manual.html queer.html specs.html map.html news.html news-*.html style.css site.js CNAME public/
           cp -r img public/
           touch public/.nojekyll
       - uses: actions/configure-pages@v5

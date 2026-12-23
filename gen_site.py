@@ -161,7 +161,8 @@ def head(title, desc):
 GLOBAL_NAV = [
     ("Love", [("index.html", "house", "Home"), ("index.html#pilot", "map-pin", "Start a pilot"), ("map.html", "map", "Where it's open")]),
     ("Read more", [("manual.html", "book-open", "User's Guide"), ("queer.html", "rb", "LGBTQ+ at Love"),
-                   ("specs.html", "cpu", "Tech specs"), ("index.html#paper", "file-text", "The paper")]),
+                   ("specs.html", "cpu", "Tech specs"), ("news.html", "newspaper", "News"),
+                   ("index.html#paper", "file-text", "The paper")]),
 ]
 
 def bar(page, nav=()):
@@ -356,7 +357,7 @@ PAPER_PDF = "https://github.com/selfsovereigndating-project/love/blob/main/paper
 PAPER_SRC = "https://github.com/selfsovereigndating-project/love/blob/main/paper/love.tex"
 
 FOOTER = f'''<footer><div class="wrap"><div><b>Love</b> · {DOMAIN}<br>A self-sovereign, peer-to-peer dating protocol and app.</div>
-<div><a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a> · <a href="specs.html">Tech specs</a> · <a href="{PAPER_PDF}">Preprint</a> · <a href="map.html">Map</a> · <a href="queer.html">LGBTQ+ at Love</a><br><a href="mailto:info@selfsovereigndating.com">info@selfsovereigndating.com</a><br>Mockups shown are design previews; details may change before release.<br>Icons: Lucide (ISC).</div></div></footer>{SCRIPT}'''
+<div><a href="index.html#pilot">Start a pilot</a> · <a href="manual.html">User’s Guide</a> · <a href="specs.html">Tech specs</a> · <a href="news.html">News</a> · <a href="{PAPER_PDF}">Preprint</a> · <a href="map.html">Map</a> · <a href="queer.html">LGBTQ+ at Love</a><br><a href="mailto:info@selfsovereigndating.com">info@selfsovereigndating.com</a><br>Mockups shown are design previews; details may change before release.<br>Icons: Lucide (ISC).</div></div></footer>{SCRIPT}'''
 
 
 # screens in the User's Guide LGBTQ+ chapter, plus their web counterparts
@@ -892,6 +893,33 @@ def mapp():
     out.append(SCRIPT)
     (ROOT / "map.html").write_text("\n".join(out))
 
+# ------------------------------------------------------------------ news.html + one page per post
+# Newest first. Each post's body is an HTML fragment in src/news/<slug>.html (it may carry its own script).
+NEWS = [
+    ("dev-update-2026-12-23", "2026-12-23", "Dev Update 2026-12-23",
+     "How two Love devices reach each other on real networks: every dial connected, but direct paths came only "
+     "from a home router opening a port. Between two devices on mobile data, the relay is the normal path."),
+]
+
+def post_file(slug): return f"news-{slug}.html"
+def nb(t): return t.replace("-", "\u2011")  # keep dates in titles on one line
+
+def news():
+    for slug, date, title, summary in NEWS:
+        body = (ROOT / "src/news" / f"{slug}.html").read_text()
+        out = [head(f"Love: {title}", summary), bar(post_file(slug), [("news.html", "arrow-left", "All news")])]
+        out.append(f'''<main class="post" id="top"><div class="meta"><a href="news.html">{ic("newspaper", 15)}News</a> · <time datetime="{date}">{date}</time></div>
+<h1>{nb(title)}</h1>{body}</main>''')
+        out.append(FOOTER)
+        (ROOT / post_file(slug)).write_text("\n".join(out))
+    items = "".join(f'<li><a href="{post_file(s)}"><time datetime="{d}">{d}</time><h2>{nb(t)}</h2><p>{m}</p></a></li>' for s, d, t, m in NEWS)
+    out = [head("Love: news", "Development updates from the Love project."), bar("news.html")]
+    out.append(f'''<main class="specs" id="top"><a class="brand" href="index.html" style="margin:40px 0 0"><img class="logo" src="img/logo.svg" alt="" style="height:36px;width:auto">Love</a>
+<h1>News</h1><p class="intro">Development updates: what we built, what we measured and what is next.</p>
+<ul class="newslist">{items}</ul></main>''')
+    out.append(FOOTER)
+    (ROOT / "news.html").write_text("\n".join(out))
+
 # ------------------------------------------------------------------ images + assets
 def images():
     for theme, d in THEMES.items():
@@ -910,7 +938,7 @@ def images():
 if __name__ == "__main__":
     (ROOT / "style.css").write_text((ROOT / "src/style.css").read_text())
     (ROOT / "site.js").write_text((ROOT / "src/site.js").read_text())
-    index(); manual(); queer(); specs(); mapp()
+    index(); manual(); queer(); specs(); mapp(); news()
     if "--no-images" not in sys.argv:
         images()
     print("site built:", ROOT)
