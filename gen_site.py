@@ -897,8 +897,8 @@ def mapp():
 # Newest first. Each post's body is an HTML fragment in src/news/<slug>.html (it may carry its own script).
 NEWS = [
     ("dev-update-2026-12-29", "2026-12-29", "Dev Update 2026-12-29",
-     "Love devices now find each other with no central server, messages wait in encrypted mailboxes while a phone is off, "
-     "and the first pieces of safety labels and the shared registry are in."),
+     "With no company in the middle, the phones do the work: a shared phone book nobody owns, always-on anchors, "
+     "sealed mailboxes for people who are offline, safety labels you choose, and one account per person without a name on it."),
     ("dev-update-2026-12-23", "2026-12-23", "Dev Update 2026-12-23",
      "How two Love devices reach each other on real networks: 180 dials over three networks, in both directions. "
      "Every dial connected; direct paths came reliably only from a home router opening a port. Between two devices "
