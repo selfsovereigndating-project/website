@@ -1,0 +1,32 @@
+<p class="lead">Last week we measured how two Love devices reach each other. This week we started building the network that does it: devices that find each other with no central server, mailboxes that hold messages while a phone is off, and the first pieces of safety and of the shared registry. About forty changes went in over the holidays.</p>
+
+<h2>Finding each other without a server</h2>
+<p>Love has no company server that knows where everyone is. Devices instead keep a shared phone book among themselves, a distributed hash table (DHT). Each device publishes a short, signed note saying how to reach it, and anyone who needs to talk to it looks that note up.</p>
+<ul>
+<li><b>The phone book works.</b> Devices now publish and look up their notes over Love's own encrypted connections. If Love's own network is still small or unreachable, they fall back to the large public DHT that file-sharing apps already use, so a new network is not stranded on day one.</li>
+<li><b>Getting in the door.</b> A new device needs a first contact. It can now start from people it already knows, from an invite, from a list of long-running nodes built into the app, or from a few public sign-posts on the web. Any one of these is enough.</li>
+<li><b>Anchors.</b> Some devices are always on, plugged in and easy to reach: a home server, a desktop. With their owner's consent they can become <i>anchors</i>, which help others connect and hold data for them. Each anchor has caps on storage and traffic, and steps down on its own when it no longer qualifies.</li>
+<li><b>Reaching people from a browser.</b> Browsers cannot open the same kind of connection an app can, so anchors now also speak WebTransport, a web standard. A browser can reach the network with no extra server in between.</li>
+<li><b>Getting through home routers.</b> Last week's results showed that asking a home router to open a port is what makes direct connections reliable. That is now the first rung of Love's connectivity ladder: connect through a relay at once, then move to a direct path when one forms.</li>
+</ul>
+
+<h2>Messages that wait for you</h2>
+<p>Phones are often off, asleep or out of signal. A message now goes to a small set of mailboxes on anchors chosen for the recipient, encrypted so that the mailbox cannot read it, and padded so it cannot tell a long message from a short one. The recipient collects it when they come back online, and messages expire after at most 30 days. We tested this in a simulated week in which a device stays offline, and its messages were waiting when it returned.</p>
+<p>Conversations themselves use MLS, an open standard for end-to-end encrypted group chats. In Love each of your devices is a member, so your phone and your laptop both read the conversation and a conversation can move to a fresh group when it needs to. Our implementation now agrees with an independent one on shared test cases.</p>
+
+<h2>Safety and the registry</h2>
+<ul>
+<li><b>Labels.</b> The first part of Love's safety layer is in: signed labels such as scam, spam or harassment, issued by labelers you choose to follow. Labels expire, and every label carries a way to appeal it. Reports, blocking and unmatching come next.</li>
+<li><b>The registry.</b> Love lets each person hold one account, checked without revealing who they are. The shared record of those registrations now exists: anchors copy it between themselves, and it is sealed in regular periods once two thirds of the founding anchors agree.</li>
+</ul>
+
+<h2>Keeping it honest</h2>
+<p>Every rule in Love's specifications has a test that names it. The parts of the code that read data from strangers are fuzzed: fed millions of random and broken inputs, now every night. A failing test of the mailboxes this week turned out to be a real bug in how a device looks up others, too many lookups at once, and it is fixed.</p>
+
+<h2>Still to do</h2>
+<ul>
+<li><b>More real networks</b> for the connectivity measurements, and battery tests on reference phones.</li>
+<li><b>Discovery</b>: finding people near you without telling the network where you are.</li>
+<li><b>The rest of safety</b>: reports, appeals, blocking and unmatching.</li>
+</ul>
+<p class="soft">Every change is public, with its specification and tests, in the <a href="https://github.com/selfsovereigndating-project/love">project repository</a>.</p>
