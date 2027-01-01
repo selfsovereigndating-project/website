@@ -896,6 +896,9 @@ def mapp():
 # ------------------------------------------------------------------ news.html + one page per post
 # Newest first. Each post's body is an HTML fragment in src/news/<slug>.html (it may carry its own script).
 NEWS = [
+    ("dev-update-2027-01-02", "2027-01-02", "Dev Update 2027-01-02",
+     "How do many computers that don't trust each other agree on one list? A rehearsal with 100 simulated anchors, "
+     "a fix for when they split, a sturdier \"chair and two shows of hands\" design, and a fresh disguise for every message."),
     ("dev-update-2026-12-29", "2026-12-29", "Dev Update 2026-12-29",
      "With no company in the middle, the phones do the work: a shared phone book nobody owns, always-on anchors, "
      "sealed mailboxes for people who are offline, safety labels you choose, and one account per person without a name on it."),
